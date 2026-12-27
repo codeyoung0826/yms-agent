@@ -7,11 +7,11 @@
 
 新会话按顺序读：
 
-1. `docs/00-HANDOFF.md` — 上一次会话的交接说明
+1. `docs/00-handoff.md` — 上一次会话的交接说明
 2. `docs/02-technical-design.md` — 技术方案 v1.1（实现依据）
 3. `docs/requirements/FINAL-SRS-YMS-Agent-v1.0.md` — 需求与契约基线
 4. `docs/01-environment-setup.md` — 环境与配置
-5. `docs/decision-record-2026-12-23.md` — 评审结论与 D-07 决策
+5. `docs/03-decision-record-2026-12-23.md` — 评审结论与 D-07 决策
 
 冲突优先级：
 
@@ -106,7 +106,7 @@ python -m uvicorn mock_downstream:app --host 127.0.0.1 --port 8080
 ```
 
 > Git Bash 若 `conda` 不在 PATH，先执行 `source /c/Users/Glory/anaconda3/etc/profile.d/conda.sh`。
-> PyCharm 项目解释器必须指向 `C:\Users\Glory\anaconda3\envs\yms_agent\python.exe`。详见 `docs/00-HANDOFF.md` 2.5。
+> PyCharm 项目解释器必须指向 `C:\Users\Glory\anaconda3\envs\yms_agent\python.exe`。详见 `docs/00-handoff.md` 2.5。
 
 ## 7. 文档维护
 

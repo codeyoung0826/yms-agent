@@ -76,7 +76,7 @@ docs/                                    # SRS/技术方案快照与迭代验证
 ## 文档
 
 - `CLAUDE.md`：项目约定与开发流程
-- `docs/00-HANDOFF.md`：上下文交接
+- `docs/00-handoff.md`：上下文交接
 - `docs/02-technical-design.md`：技术方案
 - `docs/requirements/FINAL-SRS-YMS-Agent-v1.0.md`：需求基线
 - `docs/iterations/`：每轮人工验证清单

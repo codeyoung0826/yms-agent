@@ -229,7 +229,7 @@ PyCharm 绑定：`Settings > Project: yms-agent > Python Interpreter > Add Inter
 
 - 若默认源较慢，改用 `conda create -n yms_agent -c conda-forge python=3.12 -y`。
 - 一个项目只保留 `yms_agent` 一个沙箱；不要创建 `.venv`。
-- 详细步骤、验收与常见问题见 `D:\Work3-py\glorysoft\yms-agent\docs\00-HANDOFF.md` 2.5。
+- 详细步骤、验收与常见问题见 `D:\Work3-py\glorysoft\yms-agent\docs\00-handoff.md` 2.5。
 
 **完成标志**：`conda run -n yms_agent python --version` 为 3.12.x；PyCharm 解释器指向 `yms_agent`。
 

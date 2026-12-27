@@ -127,7 +127,7 @@ done
 - 待提交清单中**不得出现** `.env`、`*.pem`、`*.key`、`*.log`、截图。
 
 > ⚠️ **仓库当前是公开（public）**（用 GitHub API 查到 `"private": false`）。提交前请确认：
-> - `docs/01-environment-setup.md`、`docs/02-technical-design.md`、`docs/decision-record-2026-12-23.md`、`test-env/.env.example`、`test-env/README.md` 中含内网 IP/网段（`10.11.1.15`、`10.11.1.0/24`、`192.168.0.0/24`、`192.168.2.0/24`）和内部域名 `yms-agent.internal`。
+> - `docs/01-environment-setup.md`、`docs/02-technical-design.md`、`docs/03-decision-record-2026-12-23.md`、`test-env/.env.example`、`test-env/README.md` 中含内网 IP/网段（`10.11.1.15`、`10.11.1.0/24`、`192.168.0.0/24`、`192.168.2.0/24`）和内部域名 `yms-agent.internal`。
 > - 公开仓库会把这些信息暴露给所有人。**建议先将 GitHub 仓库切换为 Private**（GitHub → 仓库 → Settings → General → Danger Zone → Change repository visibility → Make private），或在首次推送前先处理。
 > - 如果确实要公开，建议先脱敏文档里的真实内网地址（换成 `<YMS_HOST>` 等占位符）再推送。
 

@@ -21,7 +21,7 @@
 | `docs/requirements/FINAL-SRS-YMS-Agent-v1.0.md` | 最终需求基线（只读快照） |
 | `docs/01-environment-setup.md` | 环境搭建手册（只读快照） |
 | `docs/02-technical-design.md` | 技术方案 v1.1（只读快照） |
-| `docs/decision-record-2026-12-23.md` | 评审结论与 O-01~O-06 决策 |
+| `docs/03-decision-record-2026-12-23.md` | 评审结论与 O-01~O-06 决策 |
 | `test-env/` | 12 个下游 mock + PostgreSQL/Redis/MinIO 编排（从 `2155/test-env` 复制） |
 | `docs/iterations/` | 后续每轮人工验证清单存放处（空） |
 
