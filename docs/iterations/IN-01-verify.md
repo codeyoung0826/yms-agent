@@ -66,8 +66,9 @@ python -m app
 # 本地热重载
 python -m app --reload
 
-# 留证据：输出重定向到日志
-python -m app > var/server.log 2>&1
+# 留证据：输出重定向到日志（先确保目录存在）
+mkdir -p _artifacts/var
+python -m app > _artifacts/var/server.log 2>&1
 
 # 等价 CLI
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeout-graceful-shutdown 20
@@ -122,8 +123,8 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 | B-04 | 服务已启动 | `curl -s -i -H 'X-Trace-Id: demo-trace-001' http://127.0.0.1:8081/health` | 响应头回显 `x-trace-id: demo-trace-001` | 一致 | ☐ |
 | B-05 | 服务已启动 | `curl -s -i -H 'X-B3-TraceId: b3-1' http://127.0.0.1:8081/health`（不传 `X-Trace-Id`） | 回显 `b3-1`（别名优先级：`X-Trace-Id` > `traceId` > `X-B3-TraceId`） | 单元测试覆盖 | ☐ |
 | B-06 | 无（代码/单测） | 传恶意头 `X-Trace-Id: "evil\r\nInjected: 1"`<br/>`curl -s -i -H 'X-Trace-Id: "evil\r\nInjected: 1"' http://127.0.0.1:8081/health` | 响应头不含 CR/LF/空格，拒绝头注入 | 单元/契约测试覆盖 | ☐ |
-| B-07 | 服务以 `python -m app > var/server.log 2>&1` 方式启动（第 3 节）并已发起过请求 | 检查 `var/server.log` | 访问日志含 `traceId/ sessionId/ userId/ tenantId/ method/ path/ status/ durationMs` | 见 5.2 | ☐ |
-| B-08 | 同 B-07（有 `var/server.log` 或终端输出） | 检查日志全文 | 不含 `Authorization`、`Bearer`、密钥、Prompt 全文 | 未出现敏感字段 | ☐ |
+| B-07 | 服务以 `python -m app > _artifacts/var/server.log 2>&1` 方式启动（第 3 节）并已发起过请求 | 检查 `_artifacts/var/server.log` | 访问日志含 `traceId/ sessionId/ userId/ tenantId/ method/ path/ status/ durationMs` | 见 5.2 | ☐ |
+| B-08 | 同 B-07（有 `_artifacts/var/server.log` 或终端输出） | 检查日志全文 | 不含 `Authorization`、`Bearer`、密钥、Prompt 全文 | 未出现敏感字段 | ☐ |
 
 ### C. 统一错误响应（10 错误码）
 
@@ -133,7 +134,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 | C-02 | 服务已启动 | `curl -s -i http://127.0.0.1:8081/api/agent/chat/stream` | 405 `METHOD_NOT_ALLOWED`，保留 `Allow: POST` | 一致 | ☐ |
 | C-03 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: text/plain' -d '{"message":"hi"}' http://127.0.0.1:8081/api/agent/chat/stream` | 415 `UNSUPPORTED_MEDIA_TYPE` | 一致 | ☐ |
 | C-04 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{bad' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `INVALID_REQUEST_BODY` | 一致 | ☐ |
-| C-05 | 服务已启动 | `printf '{"message": "\xff"}' > var/bad-utf8.json; curl -s -i -X POST -H 'Content-Type: application/json' --data-binary @var/bad-utf8.json http://127.0.0.1:8081/api/agent/chat/stream; rm -f var/bad-utf8.json` | 400 `INVALID_REQUEST_BODY` | 一致 | ☐ |
+| C-05 | 服务已启动 | `mkdir -p _artifacts/var; printf '{"message": "\xff"}' > _artifacts/var/bad-utf8.json; curl -s -i -X POST -H 'Content-Type: application/json' --data-binary @_artifacts/var/bad-utf8.json http://127.0.0.1:8081/api/agent/chat/stream; rm -f _artifacts/var/bad-utf8.json` | 400 `INVALID_REQUEST_BODY` | 一致 | ☐ |
 | C-06 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":""}' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `VALIDATION_ERROR` | 一致 | ☐ |
 | C-07 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":"   "}' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `VALIDATION_ERROR`，消息含 `message cannot be blank` | 一致 | ☐ |
 | C-08 | 服务已启动 | 4001 字符消息（见 5.4 的 Python 命令） | 400 `VALIDATION_ERROR`（≤4000） | 一致 | ☐ |
@@ -176,7 +177,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 | F-02 | 无 | `python -m pytest --cov=app --cov-report=term-missing` | 覆盖率 ≥90% | **94%**（733 statements / 44 missed） | ☐ |
 | F-03 | 无 | `python -m ruff check app tests scripts` | 无告警 | `All checks passed!` | ☐ |
 | F-04 | 无 | `ls -a | grep -x .venv` | 无输出 | 无 `.venv` | ☐ |
-| F-05 | 无 | 检查 `git status`（若已初始化仓库） | 不包含 `.env`、模型、`var/` | `.gitignore` 已覆盖 | ☐ |
+| F-05 | 无 | 检查 `git status`（若已初始化仓库） | 不包含 `.env`、模型、`_artifacts/` | `.gitignore` 已覆盖 | ☐ |
 
 ---
 
@@ -224,10 +225,11 @@ HTTP/1.1 415 Unsupported Media Type
 C-05（非法 UTF-8 请求体）：
 
 ```bash
-printf '{"message": "\xff"}' > var/bad-utf8.json
+mkdir -p _artifacts/var
+printf '{"message": "\xff"}' > _artifacts/var/bad-utf8.json
 curl -s -i -X POST -H 'Content-Type: application/json' \
-  --data-binary @var/bad-utf8.json http://127.0.0.1:8081/api/agent/chat/stream
-rm -f var/bad-utf8.json
+  --data-binary @_artifacts/var/bad-utf8.json http://127.0.0.1:8081/api/agent/chat/stream
+rm -f _artifacts/var/bad-utf8.json
 ```
 
 C-08（4001 字符消息）与 C-09（`sessionId` 65 字符）：
@@ -463,7 +465,7 @@ python -m ruff check app tests scripts → All checks passed!
 预期：400 INVALID_REQUEST_BODY
 日志 traceId：<响应头 X-Trace-Id 或错误体 traceId>
 服务端日志：
-<粘贴 var/server.log 中同一 traceId 的相邻行>
+<粘贴 _artifacts/var/server.log 中同一 traceId 的相邻行>
 
 环境：Windows 11 / Python 3.12.16 / APP_ENV=dev / 启动方式：python -m app
 备注：<是否可稳定复现、是否仅特定消息触发>

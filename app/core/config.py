@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     app_api_catalog_dir: Path = PROJECT_ROOT / "apis"
     app_term_dir: Path = PROJECT_ROOT / "terms"
     app_dashboard_template_dir: Path = PROJECT_ROOT / "templates" / "dashboard"
-    app_export_fallback_dir: Path = PROJECT_ROOT / "var" / "exports"
+    app_export_fallback_dir: Path = PROJECT_ROOT / "_artifacts" / "exports"
     app_model_path: Path = PROJECT_ROOT / "assets" / "models" / "bge-small-zh-v1.5"
 
     # ===== DeepSeek =====

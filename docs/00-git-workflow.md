@@ -115,7 +115,7 @@ git ls-remote https://github.com/codeyoung0826/yms-agent.git; echo "exit=$?"
 git status --short
 
 # 逐项确认被忽略的文件（应全部显示 IGNORED）
-for f in .env .coverage .pytest_cache .ruff_cache .idea var/server.log \
+for f in .env .coverage .pytest_cache .ruff_cache .idea _artifacts/var/server.log \
          1.png 2.webp 3.png .screenshot-images/screenshot-1798123151772.png; do
   printf '%-50s -> ' "$f"; git check-ignore -q "$f" && echo IGNORED || echo "!! 未被忽略"
 done
@@ -123,7 +123,7 @@ done
 
 预期：
 - `git status --short` 只有 `??` 列出的待加文件，数量 78 个左右；
-- `.env`（若以后创建）、缓存、`.idea`、`var/`、三张截图、`.screenshot-images/` 全部 IGNORED；
+- `.env`（若以后创建）、缓存、`.idea`、`_artifacts/`（含日志、截图、覆盖率）、三张截图、`.screenshot-images/` 全部 IGNORED；
 - 待提交清单中**不得出现** `.env`、`*.pem`、`*.key`、`*.log`、截图。
 
 > ⚠️ **仓库当前是公开（public）**（用 GitHub API 查到 `"private": false`）。提交前请确认：
@@ -282,7 +282,7 @@ python -m pytest -q                              # 测试通过再提交
 | 环境变量/密钥 | `.env`、`.env.*`、`*.pem`、`*.key`（保留 `.env.example`） | `.env`、`.env.*`、`!.env.example`、`*.pem`、`*.key` |
 | Python 缓存 | `__pycache__/`、`*.pyc` | `__pycache__/`、`*.py[cod]` |
 | 测试/检查产物 | `.pytest_cache/`、`.ruff_cache/`、`.coverage`、`htmlcov/` | 对应规则 |
-| 运行时产物 | `var/`、`var/server.log`、`*.log` | `var/`、`*.log` |
+| 运行时产物 | `_artifacts/`、`_artifacts/var/server.log`、`*.log` | `_artifacts/`、`*.log` |
 | 模型/大文件 | `assets/models/bge-small-zh-v1.5/` | `assets/models/*` + 保留 `.gitkeep` |
 | 本地截图 | `1.png`、`2.webp`、`3.png`、`.screenshot-images/` | 对应规则 |
 | IDE/个人配置 | `.idea/`、`.vscode/`、`.claude/` | 对应规则 |
