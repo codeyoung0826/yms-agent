@@ -35,6 +35,9 @@ assets/models/*
 .idea/
 .vscode/
 
+# 本地验证产物（覆盖率、截图等，不提交）
+_artifacts/
+
 # 本地 Claude Code 配置与缓存（个人环境，不提交）
 .claude/
 

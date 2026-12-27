@@ -1,0 +1,3 @@
+[run]
+# 本地验证产物统一存放在 _artifacts/（已 .gitignore），避免覆盖率数据落在项目根目录
+data_file = _artifacts/coverage/.coverage
