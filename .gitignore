@@ -1,0 +1,40 @@
+# 环境与密钥
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ruff_cache/
+
+# 运行时产物
+var/
+*.log
+
+# 模型与二进制资产（体积大，按环境下载）
+assets/models/*
+!assets/models/.gitkeep
+
+# 本地验证用的截图/临时图片（不随代码库版本管理）
+/1.png
+/2.webp
+/3.png
+.screenshot-images/
+
+# IDE
+.idea/
+.vscode/
+
+# 本地 Claude Code 配置与缓存（个人环境，不提交）
+.claude/
+

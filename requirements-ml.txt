@@ -1,0 +1,15 @@
+# ML 与文档解析依赖（IN-04 起安装，首次安装体积较大）
+# CPU 版 PyTorch（避免拉取 CUDA 版本）：
+#   python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+# 再安装本文件：
+#   python -m pip install -r requirements-ml.txt
+
+torch>=2.6
+sentence-transformers>=3.3
+pymupdf>=1.25
+python-docx>=1.1
+openpyxl>=3.1
+python-pptx>=1.0
+pillow>=11.0
+# OCR 可选，Phase 1 默认关闭（OCR_ENABLED=false），开启需系统安装 Tesseract
+pytesseract>=0.3.13
