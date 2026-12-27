@@ -1,34 +1,28 @@
-"""请求上下文与 Trace 中间件（SRS 3.5 / FR-CHAT-007 / FR-OPS-002）。
+"""请求上下文与 contextvar 存取（SRS 3.5 / FR-CHAT-007 / FR-OPS-002）。
 
 - 解析 ``X-Trace-Id`` / ``traceId`` / ``X-B3-TraceId`` 等别名，缺失生成 UUID。
-- 写入 contextvar，日志 filter 自动注入；响应头回写 ``X-Trace-Id``。
-- 使用纯 ASGI 中间件（不启用 BaseHTTPMiddleware），保证 SSE 流式响应期间
-  contextvar 仍然可见，且不额外拆任务。
-- 请求结束（含流式结束）清理 contextvar，避免协程复用污染。
+- 写入 contextvar，日志 filter 自动注入。
+- 请求级中间件（上下文绑定、响应头回写 ``X-Trace-Id``、访问日志、慢请求 WARN）
+  位于 ``app.observability.trace.TraceMiddleware``，本模块不反向依赖它。
 """
 
 from __future__ import annotations
 
-import logging
 import re
-import time
 import uuid
 from contextvars import ContextVar, Token
 from dataclasses import dataclass, field
 
-from starlette.datastructures import Headers, MutableHeaders
-from starlette.types import ASGIApp, Message, Receive, Scope, Send
+from starlette.datastructures import Headers
+from starlette.types import Scope
 
-from app.core.constants import (
-    CONTEXT_VALUE_MAX_LENGTH,
+from app.core.constants import CONTEXT_VALUE_MAX_LENGTH
+from app.schemas.common import (
     SESSION_HEADER_ALIASES,
-    SLOW_REQUEST_THRESHOLD_MS,
     TENANT_HEADER_ALIASES,
     TRACE_HEADER_ALIASES,
     USER_HEADER_ALIASES,
 )
-
-_logger = logging.getLogger("yms_agent.access")
 
 _SAFE_VALUE = re.compile(r"[^A-Za-z0-9._:@\-]")
 _MISSING = "-"
@@ -92,53 +86,6 @@ def build_request_context(scope: Scope) -> RequestContext:
         tenant_id=_pick(headers, TENANT_HEADER_ALIASES),
         authorization=headers.get("authorization"),
     )
-
-
-class TraceMiddleware:
-    """最外层 HTTP 中间件：上下文 + 响应头 + 访问日志 + 慢请求 WARN。"""
-
-    def __init__(self, app: ASGIApp) -> None:
-        self.app = app
-
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http":
-            await self.app(scope, receive, send)
-            return
-
-        ctx = build_request_context(scope)
-        token = bind_request_context(ctx)
-        started = time.perf_counter()
-        status_code = 0
-        error_name: str | None = None
-
-        async def send_with_trace(message: Message) -> None:
-            nonlocal status_code
-            if message["type"] == "http.response.start":
-                status_code = int(message["status"])
-                MutableHeaders(scope=message)["X-Trace-Id"] = ctx.trace_id
-            await send(message)
-
-        try:
-            await self.app(scope, receive, send_with_trace)
-        except Exception as exc:  # noqa: BLE001 - 记录后原样抛出，交给上层服务器
-            error_name = type(exc).__name__
-            raise
-        finally:
-            duration_ms = round((time.perf_counter() - started) * 1000, 2)
-            extra: dict[str, object] = {
-                "method": scope.get("method", ""),
-                "path": scope.get("path", ""),
-                "status": status_code or 500,
-                "durationMs": duration_ms,
-                "traceId": ctx.trace_id,
-            }
-            if error_name:
-                extra["errorCode"] = error_name
-            if duration_ms > SLOW_REQUEST_THRESHOLD_MS:
-                _logger.warning("request completed (slow)", extra=extra)
-            else:
-                _logger.info("request completed", extra=extra)
-            reset_request_context(token)
 
 
 def context_log_fields() -> dict[str, str]:

@@ -13,7 +13,7 @@ from __future__ import annotations
 from typing import NoReturn
 
 from app.api.errors import ApiError
-from app.core.constants import ErrorCode
+from app.schemas.errors import ErrorCode
 
 
 def not_implemented(planned_iteration: str) -> NoReturn:

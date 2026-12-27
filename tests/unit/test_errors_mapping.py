@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.api.errors import _classify_validation
-from app.core.constants import ErrorCode
+from app.schemas.errors import ErrorCode
 
 
 def test_json_invalid_maps_to_invalid_request_body():

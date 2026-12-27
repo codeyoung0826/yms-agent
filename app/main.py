@@ -14,8 +14,8 @@ from app.api.errors import register_exception_handlers
 from app.api.middleware import JsonContentTypeMiddleware
 from app.api.routers import build_router
 from app.core.config import Settings, get_settings
-from app.core.context import TraceMiddleware
 from app.core.lifespan import lifespan
+from app.observability.trace import TraceMiddleware
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

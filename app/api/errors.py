@@ -18,10 +18,10 @@ from fastapi.responses import Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import get_settings
-from app.core.constants import ErrorCode
 from app.core.context import current_trace_id
 from app.core.timeutil import now_iso
 from app.schemas.common import ErrorResponse
+from app.schemas.errors import ErrorCode
 
 _logger = logging.getLogger("yms_agent.error")
 

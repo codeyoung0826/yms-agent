@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from app.core.constants import ERROR_HTTP_STATUS, SRS_ERROR_CODES, SSE_EVENT_NAMES, ErrorCode
+from app.schemas.errors import ERROR_HTTP_STATUS, SRS_ERROR_CODES, ErrorCode
+from app.schemas.sse import SSE_EVENT_NAMES
 
 
 def test_srs_has_exactly_ten_error_codes():

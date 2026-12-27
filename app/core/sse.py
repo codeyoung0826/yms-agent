@@ -11,7 +11,7 @@ from typing import Any
 
 import orjson
 
-from app.core.constants import SSE_EVENT_NAMES, SSE_RESPONSE_HEADERS
+from app.schemas.sse import SSE_EVENT_NAMES, SSE_RESPONSE_HEADERS
 
 
 def sse_event(event: str, data: Mapping[str, Any]) -> bytes:

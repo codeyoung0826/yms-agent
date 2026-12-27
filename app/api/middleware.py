@@ -11,7 +11,7 @@ from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.api.errors import build_error_response
-from app.core.constants import ErrorCode
+from app.schemas.errors import ErrorCode
 
 _JSON_METHODS = frozenset({"POST", "PUT", "PATCH"})
 _JSON_CONTENT_TYPE = "application/json"

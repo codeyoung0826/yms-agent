@@ -1,99 +1,17 @@
-"""契约常量与业务阈值。
+"""业务阈值（SRS 3.9）。
 
-来源：`docs/requirements/FINAL-SRS-YMS-Agent-v1.0.md` 3.3 / 3.4 / 3.9。
+来源：`docs/requirements/FINAL-SRS-YMS-Agent-v1.0.md` 3.9。
 
 约定（技术方案 2.5）：
 - 业务调参（阈值、权重、预算、分块）固定在本文件，不进环境变量，避免每台机器漂移。
 - 环境变量只承载地址、端口、凭证、路径与运行开关，见 ``app.core.config``。
+- 对外契约定义（错误码、SSE 事件、上下文头别名）已按技术方案 2.2 迁至
+  ``app.schemas.errors`` / ``app.schemas.sse`` / ``app.schemas.common``。
 """
 
 from __future__ import annotations
 
-from enum import StrEnum
 from typing import Final
-
-# ---------------------------------------------------------------------------
-# 错误码（SRS 3.4：10 个对外错误码）
-# ---------------------------------------------------------------------------
-
-
-class ErrorCode(StrEnum):
-    """对外错误码。
-
-    前 10 个为 SRS 固定契约，不得增删或改名。
-    ``NOT_IMPLEMENTED`` 仅用于 IN-01 骨架期的占位端点，属于开发脚手架，
-    必须在对应迭代落地后移除，不得进入正式对外契约。
-    """
-
-    VALIDATION_ERROR = "VALIDATION_ERROR"
-    BAD_REQUEST = "BAD_REQUEST"
-    MISSING_PARAMETER = "MISSING_PARAMETER"
-    INVALID_PARAMETER_TYPE = "INVALID_PARAMETER_TYPE"
-    INVALID_REQUEST_BODY = "INVALID_REQUEST_BODY"
-    NOT_FOUND = "NOT_FOUND"
-    METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"
-    UNSUPPORTED_MEDIA_TYPE = "UNSUPPORTED_MEDIA_TYPE"
-    DOWNSTREAM_ERROR = "DOWNSTREAM_ERROR"
-    INTERNAL_ERROR = "INTERNAL_ERROR"
-
-    # 脚手架专用，SRS 契约之外（见类文档）
-    NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
-
-
-SRS_ERROR_CODES: Final[frozenset[ErrorCode]] = frozenset(
-    {
-        ErrorCode.VALIDATION_ERROR,
-        ErrorCode.BAD_REQUEST,
-        ErrorCode.MISSING_PARAMETER,
-        ErrorCode.INVALID_PARAMETER_TYPE,
-        ErrorCode.INVALID_REQUEST_BODY,
-        ErrorCode.NOT_FOUND,
-        ErrorCode.METHOD_NOT_ALLOWED,
-        ErrorCode.UNSUPPORTED_MEDIA_TYPE,
-        ErrorCode.DOWNSTREAM_ERROR,
-        ErrorCode.INTERNAL_ERROR,
-    }
-)
-
-ERROR_HTTP_STATUS: Final[dict[ErrorCode, int]] = {
-    ErrorCode.VALIDATION_ERROR: 400,
-    ErrorCode.BAD_REQUEST: 400,
-    ErrorCode.MISSING_PARAMETER: 400,
-    ErrorCode.INVALID_PARAMETER_TYPE: 400,
-    ErrorCode.INVALID_REQUEST_BODY: 400,
-    ErrorCode.NOT_FOUND: 404,
-    ErrorCode.METHOD_NOT_ALLOWED: 405,
-    ErrorCode.UNSUPPORTED_MEDIA_TYPE: 415,
-    ErrorCode.DOWNSTREAM_ERROR: 502,
-    ErrorCode.INTERNAL_ERROR: 500,
-    ErrorCode.NOT_IMPLEMENTED: 501,
-}
-
-# ---------------------------------------------------------------------------
-# SSE 契约（SRS 3.3：8 类事件；禁止心跳/注释行）
-# ---------------------------------------------------------------------------
-
-SSE_EVENT_NAMES: Final[frozenset[str]] = frozenset(
-    {
-        "status",
-        "thinking",
-        "session",
-        "tool_call",
-        "tool_done",
-        "delta",
-        "done",
-        "error",
-    }
-)
-
-SSE_TOOL_RESULT_MAX_CHARS: Final[int] = 500
-
-SSE_RESPONSE_HEADERS: Final[dict[str, str]] = {
-    "Content-Type": "text/event-stream; charset=utf-8",
-    "Cache-Control": "no-cache",
-    "Connection": "keep-alive",
-    "X-Accel-Buffering": "no",
-}
 
 # ---------------------------------------------------------------------------
 # 会话与消息（SRS 3.9 / FR-CHAT-003）
@@ -107,11 +25,6 @@ CHAT_MEMORY_MAX_MESSAGES: Final[int] = 40
 # ---------------------------------------------------------------------------
 # 上下文头与日志（SRS 3.5 / BR-OPS-002/003/004）
 # ---------------------------------------------------------------------------
-
-TRACE_HEADER_ALIASES: Final[tuple[str, ...]] = ("x-trace-id", "traceid", "x-b3-traceid")
-SESSION_HEADER_ALIASES: Final[tuple[str, ...]] = ("x-session-id", "sessionid")
-USER_HEADER_ALIASES: Final[tuple[str, ...]] = ("x-user-id", "userid")
-TENANT_HEADER_ALIASES: Final[tuple[str, ...]] = ("x-tenant-id", "tenantid")
 
 CONTEXT_VALUE_MAX_LENGTH: Final[int] = 128
 SLOW_REQUEST_THRESHOLD_MS: Final[int] = 1000

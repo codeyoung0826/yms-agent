@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from app.core.constants import SSE_EVENT_NAMES
+from app.schemas.sse import SSE_EVENT_NAMES
 
 
 def parse_sse(body: str) -> list[tuple[str, dict]]:
