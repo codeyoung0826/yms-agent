@@ -21,6 +21,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
+# 当前迭代实际使用的运行依赖组（IN-02：DeepSeek + Redis）；后续迭代逐步扩展。
+ACTIVE_DEPENDENCY_GROUPS: tuple[str, ...] = ("deepseek", "redis")
+
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 _LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
 
@@ -163,22 +166,35 @@ class Settings(BaseSettings):
             "datasetSpoolThreshold": self.dataset_spool_threshold,
         }
 
-    def require_runtime_credentials(self) -> None:
-        """后续迭代（IN-02+）在真正使用依赖前调用，缺失即启动失败。
+    def require_runtime_credentials(self, *, required: tuple[str, ...] | None = None) -> None:
+        """在真正使用依赖前调用，缺失即启动失败。
 
-        IN-01 不调用，保证骨架可在无 PG/Redis/MinIO/模型的环境下启动。
+        - ``required=None``：校验全部运行依赖（IN-03+ 完整模式）。
+        - IN-02 仅使用 DeepSeek 与 Redis，可传 ``("deepseek", "redis")``。
+        - 返回值只含环境变量名，绝不输出具体值。
         """
+        groups: dict[str, tuple[list[str], list[str]]] = {
+            "deepseek": (
+                ["DEEPSEEK_API_KEY/DEEPSEEK_BASE_URL"],
+                [] if self.deepseek_api_key and self.deepseek_base_url else ["DEEPSEEK_API_KEY/DEEPSEEK_BASE_URL"],
+            ),
+            "yms": (["YMS_BASE_URL"], [] if self.yms_base_url else ["YMS_BASE_URL"]),
+            "postgres": (["POSTGRES_DSN"], [] if self.postgres_dsn else ["POSTGRES_DSN"]),
+            "redis": (["REDIS_URL"], [] if self.redis_url else ["REDIS_URL"]),
+            "minio": (
+                ["MINIO_ENDPOINT/MINIO_ACCESS_KEY/MINIO_SECRET_KEY"],
+                []
+                if self.minio_endpoint and self.minio_access_key and self.minio_secret_key
+                else ["MINIO_ENDPOINT/MINIO_ACCESS_KEY/MINIO_SECRET_KEY"],
+            ),
+        }
+        selected = tuple(groups) if required is None else tuple(required)
+        unknown = [name for name in selected if name not in groups]
+        if unknown:
+            raise ValueError(f"未定义的依赖组：{', '.join(unknown)}")
         missing: list[str] = []
-        if not self.deepseek_api_key or not self.deepseek_base_url:
-            missing.append("DEEPSEEK_API_KEY/DEEPSEEK_BASE_URL")
-        if not self.yms_base_url:
-            missing.append("YMS_BASE_URL")
-        if not self.postgres_dsn:
-            missing.append("POSTGRES_DSN")
-        if not self.redis_url:
-            missing.append("REDIS_URL")
-        if not self.minio_endpoint or not self.minio_access_key or not self.minio_secret_key:
-            missing.append("MINIO_ENDPOINT/MINIO_ACCESS_KEY/MINIO_SECRET_KEY")
+        for name in selected:
+            missing.extend(groups[name][1])
         if missing:
             raise ValueError("缺少运行所需配置：" + ", ".join(missing))
 

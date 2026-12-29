@@ -7,7 +7,9 @@ import sys
 
 import uvicorn
 
-from app.core.config import get_settings
+from app.core.config import ACTIVE_DEPENDENCY_GROUPS, get_settings
+from app.llm.prompts import load_prompts
+from app.routing.api_catalog import load_api_catalog
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -17,7 +19,11 @@ def main(argv: list[str] | None = None) -> None:
 
     try:
         settings = get_settings()
-    except Exception as exc:  # noqa: BLE001 - 配置错误友好退出，不进入半可用状态
+        settings.require_runtime_credentials(required=ACTIVE_DEPENDENCY_GROUPS)
+        # 契约资产缺失属启动失败（技术方案 2.4），提前校验以便给出可读的 [FATAL] 信息
+        load_prompts(settings.app_prompt_dir)
+        load_api_catalog(settings.app_api_catalog_dir)
+    except Exception as exc:  # noqa: BLE001 - 配置/资产错误友好退出，不进入半可用状态
         print(f"[FATAL] {exc}", file=sys.stderr)
         raise SystemExit(2) from exc
 

@@ -104,8 +104,8 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 | A-04 | 端口 8081 空闲；执行后会占住当前窗口，直到 `Ctrl+C` | `python -m app` | 启动成功并打印 startup 日志（含 version/env/host/port/workers） | 启动成功，日志见 5.1 | ✅ |
 | A-05 | 无需服务（立即失败退出，不占端口） | `APP_WORKERS=2 python -m app; echo EXIT=$?` | 启动失败，提示 `APP_WORKERS 必须为 1`，`EXIT=2` | `[FATAL] 配置校验失败：config: Value error, APP_WORKERS 必须为 1…`，`EXIT=2` | ✅ |
 | A-06 | 无需服务（立即失败退出，不占端口） | `APP_HOST=0.0.0.0 python -m app; echo EXIT=$?` | 启动失败，提示必须回环地址，`EXIT=2` | `[FATAL] 配置校验失败：config: Value error, APP_HOST 必须是回环地址…`，`EXIT=2` | ✅ |
-| A-07 | **服务已启动**（A-04/第 3 节保持运行，另开窗口执行） | `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/health` | `200` | `200` | ☐ |
-| A-08 | 无需服务（立即失败退出，不占端口） | `APP_WORKERS=2 DEEPSEEK_API_KEY=sk-top-secret python -m app; echo EXIT=$?` | 错误信息含 `APP_WORKERS`，**不含** `sk-top-secret`（配置错误已脱敏），`EXIT=2` | 一致，未出现密钥，`EXIT=2` | ☐ |
+| A-07 | **服务已启动**（A-04/第 3 节保持运行，另开窗口执行） | `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/health` | `200` | `200` | ✅ |
+| A-08 | 无需服务（立即失败退出，不占端口） | `APP_WORKERS=2 DEEPSEEK_API_KEY=sk-top-secret python -m app; echo EXIT=$?` | 错误信息含 `APP_WORKERS`，**不含** `sk-top-secret`（配置错误已脱敏），`EXIT=2` | 一致，未出现密钥，`EXIT=2` | ✅ |
 
 > **A 组说明**
 > - **A-07 用途**：确认服务启动后健康检查返回 200；必须先完成 A-04 并保持服务运行。
@@ -477,16 +477,16 @@ python -m ruff check app tests scripts → All checks passed!
 
 | 项 | 结果 |
 |---|---|
-| A 环境与启动（8 项） | ☐ 通过 ☐ 不通过 |
-| B 健康与 Trace（8 项） | ☐ 通过 ☐ 不通过 |
-| C 统一错误（11 项） | ☐ 通过 ☐ 不通过 |
-| D SSE 契约（10 项） | ☐ 通过 ☐ 不通过 |
-| E 16 端点占位（5 项） | ☐ 通过 ☐ 不通过 |
-| F 自动化质量门（5 项） | ☐ 通过 ☐ 不通过 |
+| A 环境与启动（8 项） | ✅ 通过 ☐ 不通过 |
+| B 健康与 Trace（8 项） | ✅ 通过 ☐ 不通过 |
+| C 统一错误（11 项） | ✅ 通过 ☐ 不通过 |
+| D SSE 契约（10 项） | ✅ 通过 ☐ 不通过 |
+| E 16 端点占位（5 项） | ✅ 通过 ☐ 不通过 |
+| F 自动化质量门（5 项） | ✅ 通过 ☐ 不通过 |
 
 - 验证人：__________
 - 验证日期：__________
-- 结论：☐ 通过，可进入 IN-02　☐ 有条件通过（问题记录在第 7 节）　☐ 不通过
+- 结论：✅ 通过，可进入 IN-02　☐ 有条件通过（问题记录在第 7 节）　☐ 不通过
 - 遗留问题：
 
 | 编号 | 问题 | 影响 | 处理计划 |

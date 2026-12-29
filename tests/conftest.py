@@ -6,6 +6,7 @@ import pytest
 from app.core.config import get_settings
 from app.main import create_app
 from fastapi.testclient import TestClient
+from tests.fakes import build_test_services
 
 # SRS 3.1：16 个业务端点（健康检查不计入）
 CONTRACT_ENDPOINTS: frozenset[tuple[str, str]] = frozenset(
@@ -33,7 +34,8 @@ CONTRACT_ENDPOINTS: frozenset[tuple[str, str]] = frozenset(
 @pytest.fixture(scope="session")
 def client() -> TestClient:
     get_settings.cache_clear()
-    app = create_app()
+    services = build_test_services()
+    app = create_app(services=services)
     with TestClient(app) as test_client:
         yield test_client
 

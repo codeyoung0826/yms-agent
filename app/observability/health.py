@@ -1,8 +1,8 @@
 """健康检查服务（FR-OPS-001 / BR-OPS-001）。
 
 - 结果缓存 5 秒，避免探针打爆依赖。
-- IN-01 只登记组件名，尚无真实依赖客户端，状态为 UNKNOWN；整体仍为 UP。
-- 后续迭代通过 ``health_service.register`` 注入 db/redis/minio/llm/rag 检查器。
+- IN-02 已注册 ``redis`` 真实检查器（PING）；未注册的组件保持 ``UNKNOWN``，不伪造 ``UP``。
+- 后续迭代通过 ``health_service.register`` 注入 db/minio/rag 检查器。
 - 不返回密钥、连接串等敏感信息。
 """
 
@@ -31,6 +31,12 @@ class HealthService:
             raise ValueError(f"未定义的健康组件：{name!r}")
         self._checks[name] = check
         self._cache = None
+
+    def reset(self) -> None:
+        """清空已注册检查器与缓存（测试与重新装配时使用）。"""
+        self._checks = {}
+        self._cache = None
+        self._cached_at = 0.0
 
     async def snapshot(self) -> dict[str, Any]:
         async with self._lock:

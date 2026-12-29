@@ -1,11 +1,12 @@
 """应用生命周期（技术方案 2.4）。
 
-IN-01 只做日志与配置初始化；DB/Redis/MinIO/Prompt 资产加载按迭代接入：
-- IN-02：LLM、Redis 记忆；
-- IN-03：API 目录、术语；
-- IN-04：RAG/DB；
-- IN-06：看板模板。
-缺失契约资产目录时仅 WARN（骨架期目录可能为空），对应迭代改为启动失败。
+启动顺序：
+1. 日志与配置；运行依赖校验失败 → 启动失败（不进入半可用状态）。
+2. 加载 Prompt / API 目录契约资产；缺失 → 启动失败。
+3. 构建 DeepSeek 客户端、工具注册表、Redis 记忆；Redis 不可用仅 WARN，能力降级。
+4. 注册健康检查器（IN-02：redis、llm；db/minio/rag 待后续迭代）。
+
+关闭时关闭 LLM / Redis 客户端。
 """
 
 from __future__ import annotations
@@ -17,17 +18,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app import __version__
-from app.core.config import Settings, apply_process_env
+from app.chat.services import AppServices, build_services
+from app.core.config import ACTIVE_DEPENDENCY_GROUPS, Settings, apply_process_env
 from app.core.logging import configure_logging
 
 _logger = logging.getLogger("yms_agent.lifespan")
-
-_ASSET_DIR_FIELDS = (
-    "app_prompt_dir",
-    "app_api_catalog_dir",
-    "app_term_dir",
-    "app_dashboard_template_dir",
-)
 
 
 @asynccontextmanager
@@ -45,13 +40,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings.app_workers,
         extra={"event": "startup"},
     )
-    for field_name in _ASSET_DIR_FIELDS:
-        path = getattr(settings, field_name)
-        if not path.exists():
-            _logger.warning("契约资产目录缺失：%s=%s（将由后续迭代补齐）", field_name, path)
-    _logger.info("对话编排未接入（IN-01 骨架模式：status/session/done）")
+
+    services: AppServices | None = getattr(app.state, "services", None)
+    owns_services = services is None
+    if owns_services:
+        settings.require_runtime_credentials(required=ACTIVE_DEPENDENCY_GROUPS)
+        services = build_services(settings)
+        app.state.services = services
+    services.register_health_checks()
+    if not await services.redis.ping():
+        _logger.warning("Redis 不可用，对话记忆降级为空", extra={"event": "redis_unavailable"})
+    _logger.info("对话编排已接入（IN-02：DeepSeek 流式 + listAvailableApis 工具循环）")
 
     try:
         yield
     finally:
+        if owns_services:
+            await services.close()
+            app.state.services = None
         _logger.info("yms-agent stopped", extra={"event": "shutdown"})
+
+
+__all__ = ["lifespan"]

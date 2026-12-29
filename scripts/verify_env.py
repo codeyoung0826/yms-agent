@@ -16,7 +16,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.core.config import get_settings  # noqa: E402
+from app.core.config import ACTIVE_DEPENDENCY_GROUPS, get_settings  # noqa: E402
+from app.llm.prompts import PromptAssetError, load_prompts  # noqa: E402
+from app.routing.api_catalog import ApiCatalogError, load_api_catalog  # noqa: E402
 
 _REQUIRED_PACKAGES = (
     "fastapi",
@@ -72,7 +74,26 @@ def main() -> int:
         else:
             print(f"[WARN] 契约资产目录不存在：{field_name}={path}")
 
-    print("[INFO] IN-01 不连接外部依赖；PG/Redis/MinIO/LLM 检查在后续迭代接入")
+    # IN-02：契约资产加载校验（Prompt 9 个、API 目录 12 个）
+    try:
+        prompts = load_prompts(settings.app_prompt_dir)
+        print(f"[OK] Prompt 资产：{len(prompts.names())} 个")
+    except PromptAssetError as exc:
+        print(f"[FAIL] {exc}", file=sys.stderr)
+        return 1
+    try:
+        catalog = load_api_catalog(settings.app_api_catalog_dir)
+        print(f"[OK] API 目录：{len(catalog)} 个（可见 {len(catalog.list_visible())} 个）")
+    except ApiCatalogError as exc:
+        print(f"[FAIL] {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        settings.require_runtime_credentials(required=ACTIVE_DEPENDENCY_GROUPS)
+        print("[OK] 运行凭据：DEEPSEEK_API_KEY/DEEPSEEK_BASE_URL、REDIS_URL 已配置")
+    except ValueError as exc:
+        print(f"[WARN] {exc}（IN-02 启动时需要）")
+    print("[INFO] IN-02 依赖：DeepSeek + Redis（PG/MinIO/YMS 在 IN-03+ 接入）；本脚本不发起网络请求")
     return 0
 
 

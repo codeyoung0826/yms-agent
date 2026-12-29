@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 STREAM_ENDPOINT = ("POST", "/api/agent/chat/stream")
+DETAIL_ENDPOINT = ("POST", "/api/agent/chat/detail")
 
 
 def test_placeholder_endpoints_return_501(client, contract_endpoints):
-    placeholders = sorted(contract_endpoints - {STREAM_ENDPOINT})
-    assert len(placeholders) == 15
+    # IN-02 起 chat/stream 与 chat/detail 已实现，其余 14 个仍为占位
+    placeholders = sorted(contract_endpoints - {STREAM_ENDPOINT, DETAIL_ENDPOINT})
+    assert len(placeholders) == 14
 
     for method, path in placeholders:
         kwargs = {"json": {"message": "ping"}} if method == "POST" else {}

@@ -15,6 +15,7 @@
 | `docs/requirements/FINAL-SRS-YMS-Agent-v1.0.md` | 最终需求基线：81 FR / 104 BR，对外行为、字段、阈值与验收标准（主脉络·需求） |
 | `docs/02-technical-design.md` | 技术方案 v1.1：技术选型、模块划分、契约实现、关键流程与迭代计划（主脉络·设计） |
 | `docs/iterations/IN-01-verify.md` | IN-01 人工验证清单：前置条件、用例表、证据与失败回传模板（主脉络·验证） |
+| `docs/iterations/IN-02-verify.md` | IN-02 人工验证清单：DeepSeek 客户端、工具循环、Redis 记忆、流式/同步对话与契约资产 |
 | `docs/00-handoff.md` | 上下文交接：项目背景、仓库已复制内容、本地 Conda/PyCharm 环境约定与开新会话步骤 |
 | `docs/01-environment-setup.md` | 环境搭建手册：依赖安装、PG/Redis/MinIO、下游 mock、配置清单与故障排查 |
 | `docs/03-decision-record-2026-12-23.md` | 评审结论与 O-01~O-06（D-07）决策记录：MinIO 对外地址、PPT 模板、中文词法、数据集 spool、域名/证书/CIDR、SSE 严格程度 |
@@ -36,5 +37,5 @@ FINAL-SRS（行为/字段/阈值/验收）
 3. **技术方案** — `docs/02-technical-design.md`
 4. **环境** — `docs/01-environment-setup.md`
 5. **决策** — `docs/03-decision-record-2026-12-23.md`
-6. **迭代验证** — `docs/iterations/`（当前：`IN-01-verify.md`）
+6. **迭代验证** — `docs/iterations/`（当前：`IN-02-verify.md`）
 7. **Git 工作流** — `docs/00-git-workflow.md`

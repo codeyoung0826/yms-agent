@@ -1,4 +1,7 @@
-"""SSE 契约测试（SRS 3.3 / O-06）：事件名、顺序、payload、无心跳、响应头。"""
+"""SSE 契约测试（SRS 3.3 / O-06）：事件名、顺序、payload、无心跳、响应头。
+
+IN-02 起 ``/chat/stream`` 接入真实编排（测试使用 FakeLlm 替身，不访问 DeepSeek）。
+"""
 
 from __future__ import annotations
 
@@ -19,22 +22,26 @@ def parse_sse(body: str) -> list[tuple[str, dict]]:
     return events
 
 
-def test_scaffold_stream_emits_status_session_done(client):
+def test_stream_emits_status_session_delta_done(client):
     with client.stream("POST", "/api/agent/chat/stream", json={"message": "你好"}) as response:
         assert response.status_code == 200
         body = response.read().decode("utf-8")
 
     events = parse_sse(body)
-    assert [name for name, _ in events] == ["status", "session", "done"]
+    names = [name for name, _ in events]
+    assert names[0] == "status"
+    assert names[1] == "session"
+    assert names[-1] == "done"
+    assert "delta" in names
 
     status_payload = events[0][1]
     assert status_payload["stage"] == "prepare"
     assert status_payload["message"]
 
     session_payload = events[1][1]
-    done_payload = events[2][1]
+    done_payload = events[-1][1]
     assert session_payload["sessionId"] == done_payload["sessionId"]
-    assert done_payload["answer"] == ""
+    assert done_payload["answer"] == "你好，我是 YMS 助手。"
     assert done_payload["appliedMode"] == "TEXT_ONLY"
     assert done_payload["ragHitCount"] == 0
     assert done_payload["ragConfidence"] == 0.0
@@ -50,7 +57,7 @@ def test_stream_uses_custom_session_id(client):
 
     events = parse_sse(body)
     assert events[1][1]["sessionId"] == "session-1"
-    assert events[2][1]["sessionId"] == "session-1"
+    assert events[-1][1]["sessionId"] == "session-1"
 
 
 def test_stream_response_headers(client):

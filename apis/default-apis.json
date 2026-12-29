@@ -1,0 +1,928 @@
+{
+  "domain": "default",
+  "apis": [
+    {
+      "name": "yieldStackedBarChart",
+      "description": "查询良率统计数据，返回结构用于生成堆叠柱状图",
+      "category": "yield",
+      "intentKeywords": [
+        "堆叠",
+        "柱状图",
+        "良率",
+        "stacked",
+        "bar",
+        "chart"
+      ],
+      "method": "POST",
+      "path": "/yms/analysis/yield/stackedBarChart",
+      "strictParams": false,
+      "responseMapping": {
+        "datasetType": "grouped_series",
+        "sourcePath": "/data",
+        "itemsPath": "/body",
+        "childItemsPath": "/groups",
+        "seriesDictPath": "/binInfoList",
+        "seriesDictCodeField": [
+          "binNo"
+        ],
+        "seriesDictNameField": [
+          "binName"
+        ],
+        "groupValueMapPath": "/binDataMap",
+        "yAxisUnit": "percent",
+        "categoryField": [
+          "groupByKey",
+          "groupKey",
+          "group",
+          "groupName",
+          "waferId",
+          "wafer",
+          "item"
+        ],
+        "seriesField": [
+          "binName",
+          "name",
+          "label",
+          "item",
+          "bin"
+        ],
+        "seriesCodeField": [
+          "binCode",
+          "code"
+        ],
+        "valueField": [
+          "rate",
+          "value",
+          "ratio",
+          "percent",
+          "percentage",
+          "yieldRate",
+          "lossRate"
+        ],
+        "valueAggregation": "sum"
+      },
+      "params": [
+        {
+          "name": "type",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "固定值：stackedBarChart"
+        },
+        {
+          "name": "binType",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "Bin类型：1=SoftBin(sbin)，2=HardBin(hbin)"
+        },
+        {
+          "name": "searchId",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "数据集ID"
+        },
+        {
+          "name": "xAxisField",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "X轴分组字段"
+        },
+        {
+          "name": "includePassBin",
+          "in": "BODY",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "是否包含PassBin"
+        }
+      ]
+    },
+    {
+      "name": "yieldExport",
+      "description": "查询良率统计数据，并导出Excel文件",
+      "category": "yield",
+      "intentKeywords": [
+        "导出",
+        "下载",
+        "excel",
+        "良率"
+      ],
+      "method": "POST",
+      "path": "/yms/analysis/yield/export",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "type",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "固定值：yield"
+        },
+        {
+          "name": "binType",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "Bin类型：1=SoftBin(sbin)，2=HardBin(hbin)"
+        },
+        {
+          "name": "searchId",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "数据集ID"
+        }
+      ]
+    },
+    {
+      "name": "yieldBoxPlot",
+      "description": "查询良率分布统计，返回结构用于生成箱线图",
+      "category": "yield",
+      "intentKeywords": [
+        "箱线图",
+        "图表",
+        "良率",
+        "boxplot"
+      ],
+      "method": "POST",
+      "path": "/yms/analysis/yield/boxPlot",
+      "strictParams": false,
+      "responseMapping": {
+        "datasetType": "box_stats",
+        "sourcePath": "/data",
+        "itemsPath": "/body",
+        "childItemsPath": "/groups",
+        "labelField": [
+          "groupByKey",
+          "group",
+          "groupName",
+          "waferId",
+          "wafer",
+          "item"
+        ],
+        "lowerField": [
+          "lower",
+          "min",
+          "whiskerLow"
+        ],
+        "q1Field": [
+          "q1",
+          "firstQuartile"
+        ],
+        "medianField": [
+          "median",
+          "q2"
+        ],
+        "q3Field": [
+          "q3",
+          "thirdQuartile"
+        ],
+        "upperField": [
+          "upper",
+          "max",
+          "whiskerHigh"
+        ],
+        "seriesName": "yield_distribution"
+      },
+      "params": [
+        {
+          "name": "type",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "固定值：yieldBoxPlot"
+        },
+        {
+          "name": "binType",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "Bin类型：1=SoftBin(sbin)，2=HardBin(hbin)"
+        },
+        {
+          "name": "searchId",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "数据集ID"
+        },
+        {
+          "name": "groupByFields",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": false,
+          "description": "分组维度字段列表"
+        },
+        {
+          "name": "separateFields",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": false,
+          "description": "分图字段列表"
+        }
+      ]
+    },
+    {
+      "name": "stdfLotInforList",
+      "description": "查询STDF文件列表（批次/晶圆/设备等）",
+      "category": "stdf",
+      "intentKeywords": [
+        "stdf",
+        "文件列表",
+        "批次",
+        "lot",
+        "wafer",
+        "数量",
+        "总数",
+        "多少",
+        "count"
+      ],
+      "paramAliases": {
+        "startTimeFrom": [
+          "开始时间从",
+          "开始时间起",
+          "测试开始时间从",
+          "测试开始时间起",
+          "开始于",
+          "startTimeFrom",
+          "startFrom"
+        ],
+        "startTimeTo": [
+          "开始时间到",
+          "开始时间止",
+          "测试开始时间到",
+          "测试开始时间止",
+          "截至开始时间",
+          "startTimeTo",
+          "startTo"
+        ],
+        "systemTimeFrom": [
+          "系统时间从",
+          "入库时间开始",
+          "systemTimeFrom",
+          "systemFrom"
+        ],
+        "systemTimeTo": [
+          "系统时间到",
+          "入库时间结束",
+          "systemTimeTo",
+          "systemTo"
+        ],
+        "lotId": [
+          "批次号",
+          "批号",
+          "lot",
+          "lotid",
+          "batch",
+          "batchNo"
+        ],
+        "subLotId": [
+          "子批次号",
+          "子批号",
+          "subLot",
+          "subLotId"
+        ],
+        "fileName": [
+          "文件名",
+          "filename"
+        ],
+        "waferId": [
+          "wafer",
+          "waferid",
+          "wafer号",
+          "wafer编号",
+          "晶圆号",
+          "晶圆id"
+        ],
+        "deviceName": [
+          "产品名",
+          "产品号",
+          "product",
+          "device",
+          "deviceName"
+        ],
+        "programName": [
+          "程序名",
+          "program",
+          "programName"
+        ],
+        "stdfSeq": [
+          "stdfSeq",
+          "文件序号",
+          "序号"
+        ],
+        "testCount": [
+          "测试次数",
+          "testCount"
+        ]
+      },
+      "examples": [
+        "查询批次号 N20L28 的 STDF 文件数据一共有多少",
+        "lotId=N20L28，查询 STDF 文件数量",
+        "批次 N20L28 的 stdf 文件列表"
+      ],
+      "method": "POST",
+      "path": "/yms/stdf/stdfLotInfor/list",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "current",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "当前页码，默认1"
+        },
+        {
+          "name": "size",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "每页大小，默认10"
+        },
+        {
+          "name": "startTimeFrom",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "测试开始时间起始(含)。格式：yyyy-MM-dd HH:mm:ss。仅当用户明确提到“测试开始时间/开始测试时间”时使用；如果用户只说某月/某时间段但未说明时间类型，默认不要用本字段。对应接口字段 LotInfoForm.startTimeFrom"
+        },
+        {
+          "name": "startTimeTo",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "测试开始时间截止(含)。格式：yyyy-MM-dd HH:mm:ss。仅当用户明确提到“测试开始时间/开始测试时间”时使用；如果用户只说某月/某时间段但未说明时间类型，默认不要用本字段。对应接口字段 LotInfoForm.startTimeTo"
+        },
+        {
+          "name": "systemTimeFrom",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "数据解析入库时间(system_time)起始(含)。格式：yyyy-MM-dd HH:mm:ss。若用户只说某月/某时间段且未明确说明是测试开始时间，默认使用本字段。对应接口字段 LotInfoForm.systemTimeFrom"
+        },
+        {
+          "name": "systemTimeTo",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "数据解析入库时间(system_time)截止(含)。格式：yyyy-MM-dd HH:mm:ss。若用户只说某月/某时间段且未明确说明是测试开始时间，默认使用本字段。对应接口字段 LotInfoForm.systemTimeTo"
+        },
+        {
+          "name": "lotId",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "批次号"
+        },
+        {
+          "name": "subLotId",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "子批次号"
+        },
+        {
+          "name": "fileName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "文件名模糊匹配"
+        },
+        {
+          "name": "fileNameList",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": false,
+          "description": "文件名精确列表（eq 匹配）"
+        },
+        {
+          "name": "waferIdList",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": false,
+          "description": "Wafer ID 列表"
+        },
+        {
+          "name": "uuidList",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": false,
+          "description": "UUID列表"
+        },
+        {
+          "name": "waferId",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "Wafer ID 模糊匹配"
+        },
+        {
+          "name": "osat",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "OSAT筛选"
+        },
+        {
+          "name": "familyName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "Family筛选"
+        },
+        {
+          "name": "deviceName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "Product 下拉筛选，对应 device_name"
+        },
+        {
+          "name": "step",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "Step筛选"
+        },
+        {
+          "name": "programName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "Program 下拉筛选，对应 program_name"
+        },
+        {
+          "name": "eventDay",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "event_day 精确匹配。格式：yyyy-MM-dd HH:mm:ss"
+        },
+        {
+          "name": "stdfSeq",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "STDF 文件序号精确匹配"
+        },
+        {
+          "name": "testCount",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": false,
+          "defaultValue": [
+            0
+          ],
+          "optionMappings": {
+            "final": [
+              0
+            ],
+            "init": [
+              1
+            ],
+            "rt": [
+              2
+            ]
+          },
+          "description": "测试次数过滤。默认值是[0]。类型：整数数组。0=final，1=init，2 表示 RT，服务端会匹配 test_count >= 2。即使只有一个值也必须传数组。示例：'测试次数是final' -> [0]"
+        },
+        {
+          "name": "sorts",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": false,
+          "description": "排序列表。类型：数组对象，元素格式：{\"sortField\":\"字段名\",\"sortOrder\":\"asc|desc\"}。sortField 可选：waferLotid/lotId/subLotId/waferId/step/flow/testCount/yield/startTime/systemTime/programName/programRev/testTemp/testerId/handlerId/probeCard/loadBoard/modeCode/dataIntegrity/remark/stdfSeq。示例：'按stdfSeq降序' -> [{\"sortField\":\"stdfSeq\",\"sortOrder\":\"desc\"}]"
+        }
+      ]
+    },
+    {
+      "name": "stdfFileSearchSave",
+      "operationType": "WRITE",
+      "workflowOnly": true,
+      "workflowName": "saveStdfDatasetByQuery",
+      "description": "保存/更新STDF文件查询池。调用规则：先调用 /yms/stdf/stdfLotInfor/list 获取明细，再调用本接口；details 必须来自该接口返回结果数组，优先原样透传单条对象，不要重命名字段、不要改层级、不要把数组改成对象。",
+      "category": "stdf",
+      "intentKeywords": [
+        "保存查询池",
+        "更新查询池",
+        "保存数据集",
+        "更新数据集",
+        "fileSearch",
+        "stdf"
+      ],
+      "method": "POST",
+      "path": "/yms/stdf/fileSearch/save",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "id",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "查询池ID（更新时传）"
+        },
+        {
+          "name": "searchPoolName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "查询池名称。示例：\"STDF_202603_降序\""
+        },
+        {
+          "name": "dataFrom",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "defaultValue": "SYS",
+          "description": "保存来源，agent 保存 STDF 数据集时固定传 SYS。"
+        },
+        {
+          "name": "details",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": true,
+          "description": "文件明细数组（必填）。元素= /yms/stdf/stdfLotInfor/list 返回的单条记录对象（建议整条对象原样传递）。最小字段：eventDay(yyyy-MM-dd HH:mm:ss), stdfSeq(STRING/NUMBER), testCount(INTEGER), lotId(STRING)。示例：[{\"eventDay\":\"2026-03-02 00:00:00\",\"stdfSeq\":\"581303\",\"testCount\":0,\"lotId\":\"HALF_WAFER_LOT\"}]"
+        }
+      ]
+    },
+    {
+      "name": "stdfFileSearchList",
+      "description": "查询当前用户的文件查询池列表/查询数据集列表",
+      "category": "stdf",
+      "intentKeywords": [
+        "查询池列表",
+        "查询数据集列表",
+        "fileSearch",
+        "stdf",
+        "列表"
+      ],
+      "method": "POST",
+      "path": "/yms/stdf/fileSearch/list",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "searchPoolName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "查询池名称（可选）"
+        }
+      ]
+    },
+    {
+      "name": "stdfFileSearchInfo",
+      "description": "按ID查询文件查询池详情",
+      "category": "stdf",
+      "intentKeywords": [
+        "查询池详情",
+        "根据数据集查询这个数据集下面的文件列表",
+        "fileSearch",
+        "stdf",
+        "详情"
+      ],
+      "method": "GET",
+      "path": "/yms/stdf/fileSearch/info/{id}",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "id",
+          "in": "PATH",
+          "type": "INTEGER",
+          "required": true,
+          "description": "查询池ID"
+        }
+      ]
+    },
+    {
+      "name": "analysisFilterCondition",
+      "description": "获取分析筛选条件（SoftBin/HardBin/Site）",
+      "category": "analysis",
+      "intentKeywords": [
+        "筛选条件",
+        "filterCondition",
+        "analysis",
+        "softbin",
+        "hardbin",
+        "site"
+      ],
+      "method": "POST",
+      "path": "/yms/analysis/filter/filterCondition",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "current",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "当前页码，默认1"
+        },
+        {
+          "name": "size",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "每页大小，默认10"
+        },
+        {
+          "name": "searchId",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "数据集ID"
+        },
+        {
+          "name": "lotInforIds",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": false,
+          "description": "选中的Lot ID列表；元素字段：eventDay、stdfSeq、testCount、partPf"
+        },
+        {
+          "name": "step",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "Step筛选"
+        },
+        {
+          "name": "deviceName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "设备名筛选"
+        },
+        {
+          "name": "testName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "测试项名称关键字"
+        },
+        {
+          "name": "testNo",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "测试项编号"
+        },
+        {
+          "name": "mergeByPart",
+          "in": "BODY",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "是否按Part合并，默认true"
+        },
+        {
+          "name": "includeFTR",
+          "in": "BODY",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "是否包含FTR，默认false"
+        }
+      ]
+    },
+    {
+      "name": "analysisFilterTestItem",
+      "description": "根据查询条件查询测试项数据",
+      "category": "analysis",
+      "intentKeywords": [
+        "测试项",
+        "查询测试项",
+        "testItem",
+        "analysis",
+        "筛选"
+      ],
+      "method": "POST",
+      "path": "/yms/analysis/filter/testItem",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "current",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "当前页码，默认1"
+        },
+        {
+          "name": "size",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "每页大小，默认10"
+        },
+        {
+          "name": "searchId",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "数据集ID"
+        },
+        {
+          "name": "lotInforIds",
+          "in": "BODY",
+          "type": "ARRAY",
+          "required": false,
+          "description": "选中的Lot ID列表；元素字段：eventDay、stdfSeq、testCount、partPf"
+        },
+        {
+          "name": "step",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "Step筛选"
+        },
+        {
+          "name": "deviceName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "设备名筛选"
+        },
+        {
+          "name": "testName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "测试项名称关键字"
+        },
+        {
+          "name": "testNo",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "测试项编号"
+        },
+        {
+          "name": "mergeByPart",
+          "in": "BODY",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "是否按Part合并，默认true"
+        },
+        {
+          "name": "includeFTR",
+          "in": "BODY",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "是否包含FTR，默认false"
+        }
+      ]
+    },
+    {
+      "name": "sysDashboardSave",
+      "description": "保存Dashboard配置，创建新看板并返回新建看板ID",
+      "category": "dashboard",
+      "intentKeywords": [
+        "dashboard",
+        "看板",
+        "保存看板",
+        "新建看板",
+        "save dashboard",
+        "create dashboard"
+      ],
+      "method": "POST",
+      "path": "/yms/sys/dashboard/save",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "dashboardName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "看板名称；后端会检查重名，重名会返回错误"
+        },
+        {
+          "name": "layout",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "看板布局JSON字符串（前端保存的layout内容）"
+        },
+        {
+          "name": "dashboardType",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "看板类型，默认值0"
+        },
+        {
+          "name": "exePlan",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "执行计划配置"
+        },
+        {
+          "name": "thumbnail",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "缩略图（通常为base64或URL）"
+        },
+        {
+          "name": "valid",
+          "in": "BODY",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "是否有效"
+        }
+      ],
+      "operationType": "WRITE",
+      "workflowOnly": true,
+      "workflowName": "generateDashboardJsonFile"
+    },
+    {
+      "name": "sysDashboardDetail",
+      "description": "查询Dashboard详情，返回看板完整配置",
+      "category": "dashboard",
+      "intentKeywords": [
+        "dashboard详情",
+        "看板详情",
+        "dashboard detail",
+        "designer detail"
+      ],
+      "method": "GET",
+      "path": "/yms/sys/dashboard/detail/{id}",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "id",
+          "in": "PATH",
+          "type": "INTEGER",
+          "required": true,
+          "description": "Dashboard ID"
+        }
+      ]
+    },
+    {
+      "name": "sysDashboardUpdate",
+      "description": "更新已有Dashboard配置",
+      "category": "dashboard",
+      "intentKeywords": [
+        "更新看板",
+        "修改看板",
+        "dashboard更新",
+        "update dashboard"
+      ],
+      "method": "POST",
+      "path": "/yms/sys/dashboard/update",
+      "strictParams": false,
+      "params": [
+        {
+          "name": "id",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": true,
+          "description": "Dashboard ID"
+        },
+        {
+          "name": "dashboardName",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "看板名称"
+        },
+        {
+          "name": "layout",
+          "in": "BODY",
+          "type": "STRING",
+          "required": true,
+          "description": "看板布局JSON字符串"
+        },
+        {
+          "name": "dashboardType",
+          "in": "BODY",
+          "type": "INTEGER",
+          "required": false,
+          "description": "看板类型"
+        },
+        {
+          "name": "exePlan",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "执行计划配置"
+        },
+        {
+          "name": "thumbnail",
+          "in": "BODY",
+          "type": "STRING",
+          "required": false,
+          "description": "缩略图"
+        },
+        {
+          "name": "valid",
+          "in": "BODY",
+          "type": "BOOLEAN",
+          "required": false,
+          "description": "是否有效"
+        }
+      ],
+      "operationType": "WRITE",
+      "workflowOnly": true,
+      "workflowName": "generateDashboardJsonFile"
+    }
+  ]
+}
