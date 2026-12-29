@@ -184,7 +184,7 @@ curl -s http://127.0.0.1:8080/health
 ```bash
 cd /d/Work3-py/glorysoft/yms-agent
 conda activate yms_agent
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --reload --workers 1
+python -m uvicorn app.main:app --host 127.0.0.1 --port 18080 --reload --workers 1
 ```
 
 **PyCharm Run Configuration**：
@@ -193,14 +193,14 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --reload --workers 1
 |---|---|
 | Name | `yms-agent dev` |
 | Script | `uvicorn`（或 `python -m uvicorn`） |
-| Parameters | `app.main:app --host 127.0.0.1 --port 8081 --reload --workers 1` |
+| Parameters | `app.main:app --host 127.0.0.1 --port 18080 --reload --workers 1` |
 | Working directory | `D:\Work3-py\glorysoft\yms-agent` |
 | Python interpreter | `yms_agent`（`...\envs\yms_agent\python.exe`） |
 
 验证：
 
 ```bash
-curl -s http://127.0.0.1:8081/actuator/health
+curl -s http://127.0.0.1:18080/actuator/health
 ```
 
 > `--workers 1` 必须保留；`--reload` 只用于本地。

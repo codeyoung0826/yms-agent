@@ -2,7 +2,7 @@
 
 启动方式：
     python -m app            # 使用配置中的 APP_HOST/APP_PORT（回环）
-    python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1
+    python -m uvicorn app.main:app --host 127.0.0.1 --port 18080 --workers 1
 """
 
 from __future__ import annotations

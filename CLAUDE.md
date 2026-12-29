@@ -47,7 +47,7 @@ FINAL-SRS（行为/字段/阈值/验收）
 
 - 对外接口严格按 SRS：16 个端点、8 类 SSE、10 个错误码、12 个下游 API、Dashboard JSON 字段。
 - SSE **禁止心跳/注释行**；`error` 后不再发 `done`。
-- 应用只监听 `127.0.0.1:8081`；`workers=1`；单实例；进程内状态是设计前提。
+- 应用只监听 `127.0.0.1:18080`；`workers=1`；单实例；进程内状态是设计前提。
 - 无应用鉴权、无登录；安全边界是 Nginx + 安全组。
 - 写接口不自动重试；`sysDashboardSave/Update`、`stdfFileSearchSave` 必须 `workflowOnly=true`，工具 dispatcher 硬拦截。
 - 不迁移旧数据；RAG 索引重建；术语/规则从 JSON 重新导入。
@@ -85,7 +85,7 @@ apis/ terms/ templates/dashboard/ migrations/ tests/ scripts/
 cd /d/Work3-py/glorysoft/yms-agent
 conda activate yms_agent
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --reload --workers 1
+python -m uvicorn app.main:app --host 127.0.0.1 --port 18080 --reload --workers 1
 python -m pytest
 ```
 

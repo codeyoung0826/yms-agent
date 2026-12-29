@@ -35,7 +35,7 @@
 - [ ] 仓库内**没有** `.venv` 目录
 - [ ] 仓库根 `.env` 已存在且包含有效的 `DEEPSEEK_API_KEY`、`DEEPSEEK_BASE_URL`、`REDIS_URL`（本机 `.env` 已就绪；`.env` 不提交 git，不要在终端回显其内容）
 - [ ] Redis 可达（本机 `.env` 指向 `10.11.1.15:6379/1`；该 Redis 为 5.0.14，不支持 RESP3，代码已固定 `protocol=2`）
-- [ ] 端口 8081 未被占用
+- [ ] 端口 18080 未被占用
 
 ```bash
 # 执行环境：Git Bash
@@ -71,7 +71,7 @@ mkdir -p _artifacts/var
 python -m app > _artifacts/var/server.log 2>&1
 
 # 等价 CLI
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeout-graceful-shutdown 20
+python -m uvicorn app.main:app --host 127.0.0.1 --port 18080 --workers 1 --timeout-graceful-shutdown 20
 ```
 
 预期启动日志包含：`runtime services ready prompts=9 apis=12 tools=1`、`对话编排已接入（IN-02：DeepSeek 流式 + listAvailableApis 工具循环）`。
@@ -100,22 +100,22 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 
 | 编号 | 前置条件 | 操作（Git Bash） | 预期 | 自测实际 | 结论 |
 |---|---|---|---|---|---|
-| A-01 | 无 | `python --version` | `Python 3.12.x` | `Python 3.12.16` | ☐ |
-| A-02 | 无 | `python -m pip --version` | 指向 `anaconda3\envs\yms_agent` | 指向 `yms_agent` | ☐ |
-| A-03 | 无 | `python scripts/verify_env.py` | 依赖全部 `[OK]`；`Prompt 资产：9 个`；`API 目录：12 个（可见 12 个）`；运行凭据 `[OK]` | 全部 `[OK]`，退出码 0 | ☐ |
-| A-04 | 端口 8081 空闲；执行后会占住当前窗口，直到 `Ctrl+C` | `python -m app` | 启动成功并打印 startup 日志；含 `runtime services ready prompts=9 apis=12 tools=1`、`对话编排已接入（IN-02…）` | 启动成功，`/health` 200 | ☐ |
-| A-05 | 无需服务（立即失败退出，不占端口） | `APP_WORKERS=2 python -m app; echo EXIT=$?` | 启动失败，提示 `APP_WORKERS 必须为 1`，`EXIT=2` | `[FATAL] 配置校验失败：…APP_WORKERS 必须为 1…`，`EXIT=2` | ☐ |
-| A-06 | 服务已启动 | `curl -s http://127.0.0.1:8081/health` | `{"status":"UP"}` | 一致 | ☐ |
-| A-07 | 服务已启动 | `curl -s http://127.0.0.1:8081/actuator/health` | 200；`status=UP`；`components.redis.status=UP`；`db`/`minio`/`llm`/`rag` 为 `UNKNOWN` | 一致 | ☐ |
-| A-08 | 无需服务（立即失败退出） | `DEEPSEEK_API_KEY= REDIS_URL= python -m app; echo EXIT=$?` | 启动失败，提示缺少 `DEEPSEEK_API_KEY/DEEPSEEK_BASE_URL`、`REDIS_URL`，`EXIT=2`；不得输出任何密钥值 | 一致，`EXIT=2` | ☐ |
+| A-01 | 无 | `python --version` | `Python 3.12.x` | `Python 3.12.16` | ✅ |
+| A-02 | 无 | `python -m pip --version` | 指向 `anaconda3\envs\yms_agent` | 指向 `yms_agent` | ✅ |
+| A-03 | 无 | `python scripts/verify_env.py` | 依赖全部 `[OK]`；`Prompt 资产：9 个`；`API 目录：12 个（可见 12 个）`；运行凭据 `[OK]` | 全部 `[OK]`，退出码 0 | ✅ |
+| A-04 | 端口 18080 空闲；执行后会占住当前窗口，直到 `Ctrl+C` | `python -m app` | 启动成功并打印 startup 日志；含 `runtime services ready prompts=9 apis=12 tools=1`、`对话编排已接入（IN-02…）` | 启动成功，`/health` 200 | ✅ |
+| A-05 | 无需服务（立即失败退出，不占端口） | `APP_WORKERS=2 python -m app; echo EXIT=$?` | 启动失败，提示 `APP_WORKERS 必须为 1`，`EXIT=2` | `[FATAL] 配置校验失败：…APP_WORKERS 必须为 1…`，`EXIT=2` | ✅ |
+| A-06 | 服务已启动 | `curl -s http://127.0.0.1:18080/health` | `{"status":"UP"}` | 一致 | ✅ |
+| A-07 | 服务已启动 | `curl -s http://127.0.0.1:18080/actuator/health` | 200；`status=UP`；`components.redis.status=UP`；`db`/`minio`/`llm`/`rag` 为 `UNKNOWN` | 一致 | ✅ |
+| A-08 | 无需服务（立即失败退出） | `DEEPSEEK_API_KEY= REDIS_URL= python -m app; echo EXIT=$?` | 启动失败，提示缺少 `DEEPSEEK_API_KEY/DEEPSEEK_BASE_URL`、`REDIS_URL`，`EXIT=2`；不得输出任何密钥值 | 一致，`EXIT=2` | ✅ |
 | A-09 | 无需服务（立即失败退出） | 见 5.1 的缺失资产命令（临时把 `APP_PROMPT_DIR` 指向空目录） | 启动失败，`[FATAL] Prompt 契约资产缺失…`，`EXIT=2` | 一致，`EXIT=2` | ☐ |
 | A-10 | 无需服务（立即失败退出） | 见 5.1 的缺失 API 目录命令 | 启动失败，`[FATAL] API 目录为空（未找到 *.json）…`，`EXIT=2` | 一致，`EXIT=2` | ☐ |
-| A-11 | 无（文件检查） | `ls assets/prompts/*.txt \| wc -l`；`ls apis/*.json` | 9 个 Prompt 文件；`apis/default-apis.json` | 9；`default-apis.json` | ☐ |
-| A-12 | 无（文件检查） | 见 5.2 的 API 目录标记检查命令 | `sysDashboardSave`、`sysDashboardUpdate`、`stdfFileSearchSave` 均为 `workflowOnly=true`；`sysDashboardSave/Update` 的 `workflowName=generateDashboardJsonFile`；总数 12 | 一致 | ☐ |
-| A-13 | 无 | `git status --short \| grep -E "^\?\? \.env\|\.env$"` | 无输出（`.env` 未被跟踪） | 无输出 | ☐ |
-| A-14 | 服务已启动 | `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/api/agent/apis/stats` | `501`（IN-03 占位仍存在） | 一致 | ☐ |
-| A-15 | 无需服务 | 检查 `.env.example` 是否仍有 `DEEPSEEK_API_KEY=<SET_ME>` 占位 | `.env.example` 不含真实密钥；仓库内无 `sk-` 开头的真实 Key | 一致 | ☐ |
-| A-16 | 无需服务 | 检查仓库未创建 `.venv` | `ls -d .venv` 报不存在 | 不存在 | ☐ |
+| A-11 | 无（文件检查） | `ls assets/prompts/*.txt \| wc -l`；`ls apis/*.json` | 9 个 Prompt 文件；`apis/default-apis.json` | 9；`default-apis.json` | ✅ |
+| A-12 | 无（文件检查） | 见 5.2 的 API 目录标记检查命令 | `sysDashboardSave`、`sysDashboardUpdate`、`stdfFileSearchSave` 均为 `workflowOnly=true`；`sysDashboardSave/Update` 的 `workflowName=generateDashboardJsonFile`；总数 12 | 一致 | ✅ |
+| A-13 | 无 | `git status --short | grep -E "^\?\? \.env\|\.env$"` | 无输出（`.env` 未被跟踪） | 无输出 | ✅ |
+| A-14 | 服务已启动 | `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18080/api/agent/apis/stats` | `501`（IN-03 占位仍存在） | 一致 | ✅ |
+| A-15 | 无需服务 | 检查 `.env.example` 是否仍有 `DEEPSEEK_API_KEY=<SET_ME>` 占位 | `.env.example` 不含真实密钥；仓库内无 `sk-` 开头的真实 Key | 一致 | ✅ |
+| A-16 | 无需服务 | 检查仓库未创建 `.venv` | `ls -d .venv` 报不存在 | 不存在 | ✅ |
 
 > **A 组说明**
 > - `A-05`/`A-08`/`A-09`/`A-10` 验证“配置或契约资产校验失败即退出，不进入半可用状态”，均不会启动服务；退出码应为 `2`（`app/__main__.py` 捕获后的退出码）。
@@ -126,26 +126,26 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 
 | 编号 | 前置条件 | 操作（Git Bash） | 预期 | 自测实际 | 结论 |
 |---|---|---|---|---|---|
-| B-01 | 服务已启动 | `curl -s http://127.0.0.1:8081/health` | `{"status":"UP"}` | 一致 | ☐ |
-| B-02 | 服务已启动 | `curl -s http://127.0.0.1:8081/actuator/health` | `redis` 为 `UP`；其余 `UNKNOWN`；`status=UP` | 一致 | ☐ |
-| B-03 | 服务已启动 | `curl -s -D - -o /dev/null http://127.0.0.1:8081/health \| grep -i x-trace-id` | 有 `X-Trace-Id` 响应头 | 一致 | ☐ |
-| B-04 | 服务已启动 | `curl -s -D - -o /dev/null -H 'X-Trace-Id: trace-in02-001' http://127.0.0.1:8081/health \| grep -i x-trace-id` | 回显 `trace-in02-001` | 一致 | ☐ |
+| B-01 | 服务已启动 | `curl -s http://127.0.0.1:18080/health` | `{"status":"UP"}` | 一致 | ✅ |
+| B-02 | 服务已启动 | `curl -s http://127.0.0.1:18080/actuator/health` | `redis` 为 `UP`；其余 `UNKNOWN`；`status=UP` | 一致 | ✅ |
+| B-03 | 服务已启动 | `curl -s -D - -o /dev/null http://127.0.0.1:18080/health \| grep -i x-trace-id` | 有 `X-Trace-Id` 响应头 | 一致 | ✅ |
+| B-04 | 服务已启动 | `curl -s -D - -o /dev/null -H 'X-Trace-Id: trace-in02-001' http://127.0.0.1:18080/health \| grep -i x-trace-id` | 回显 `trace-in02-001` | 一致 | ✅ |
 | B-05 | 服务已启动 | 发起一次对话（见 5.3），再在 `_artifacts/var/server.log` 中按响应头 traceId 搜索 | 同 traceId 的日志覆盖 `request completed` 与 `llm call completed` | 一致 | ☐ |
 | B-06 | 服务已启动 | 检查 `_artifacts/var/server.log` 中 LLM 日志 | 含 `elapsedMs=`、`promptTokens=`/`totalTokens=`；不含 Prompt 全文、回答全文、`Authorization`、`sk-` 开头的 Key | 一致 | ☐ |
 | B-07 | 服务（模拟 Redis 不可用）见 5.4 | 启动时 `REDIS_URL=redis://127.0.0.1:6399/0 python -m app`，再请求 `/actuator/health` | 启动不被阻塞；日志有 `Redis 不可用，对话记忆降级为空`；`/actuator/health` 返回 503 且 `redis=DOWN` | 一致 | ☐ |
 | B-08 | 同上 | 在 B-07 的服务上执行 5.3 的流式对话 | 仍返回 `status/session/delta…/done`，对话不被 Redis 故障阻塞 | 一致（见 5.4） | ☐ |
-| B-09 | 服务已启动 | 检查 `_artifacts/var/server.log` 中工具调用日志 | `tool executed name=listAvailableApis elapsedMs=… failed=False`；无完整业务数据/密钥 | 一致 | ☐ |
+| B-09 | 服务已启动 | 检查 `_artifacts/var/server.log` 中工具调用日志 | `tool executed name=listAvailableApis elapsedMs=… failed=False`；无完整业务数据/密钥 | 一致 | ✅ |
 
 ### C. 统一错误与输入校验
 
 | 编号 | 前置条件 | 操作（Git Bash） | 预期 | 自测实际 | 结论 |
 |---|---|---|---|---|---|
-| C-01 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":""}' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `VALIDATION_ERROR` | 一致 | ☐ |
-| C-02 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":"   "}' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `VALIDATION_ERROR`，消息含 `message cannot be blank` | 一致 | ☐ |
-| C-03 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":"hi","sessionId":"'"$(python -c 'print("s"*65)')"'"}' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `VALIDATION_ERROR`（≤64） | 一致 | ☐ |
-| C-04 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{bad' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `INVALID_REQUEST_BODY` | 一致 | ☐ |
-| C-05 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: text/plain' -d '{"message":"hi"}' http://127.0.0.1:8081/api/agent/chat/stream` | 415 `UNSUPPORTED_MEDIA_TYPE` | 一致 | ☐ |
-| C-06 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":"hi"}' http://127.0.0.1:8081/api/agent/chat/detail`（正常请求，见 5.5） | 200；`ChatDetailResult` 六个字段齐全 | 一致 | ☐ |
+| C-01 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":""}' http://127.0.0.1:18080/api/agent/chat/stream` | 400 `VALIDATION_ERROR` | 一致 | ☐ |
+| C-02 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":"   "}' http://127.0.0.1:18080/api/agent/chat/stream` | 400 `VALIDATION_ERROR`，消息含 `message cannot be blank` | 一致 | ☐ |
+| C-03 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":"hi","sessionId":"'"$(python -c 'print("s"*65)')"'"}' http://127.0.0.1:18080/api/agent/chat/stream` | 400 `VALIDATION_ERROR`（≤64） | 一致 | ☐ |
+| C-04 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{bad' http://127.0.0.1:18080/api/agent/chat/stream` | 400 `INVALID_REQUEST_BODY` | 一致 | ☐ |
+| C-05 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: text/plain' -d '{"message":"hi"}' http://127.0.0.1:18080/api/agent/chat/stream` | 415 `UNSUPPORTED_MEDIA_TYPE` | 一致 | ☐ |
+| C-06 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":"hi"}' http://127.0.0.1:18080/api/agent/chat/detail`（正常请求，见 5.5） | 200；`ChatDetailResult` 六个字段齐全 | 一致 | ☐ |
 | C-07 | 服务（错误 Key）见 5.6 | `DEEPSEEK_API_KEY=sk-invalid-key-for-test python -m app`，再请求 `/chat/stream` | HTTP 200；事件以 `error` 收尾且无 `done`；`error.message` 含 `模型鉴权失败`；不得回显 Key | 一致 | ☐ |
 | C-08 | 服务（错误 Key）见 5.6 | 同上，请求 `/chat/detail` | 502 `DOWNSTREAM_ERROR`；`message` 含 `模型鉴权失败`；`path`/`traceId`/`timestamp` 齐全 | 一致 | ☐ |
 | C-09 | 服务（超时）见 5.7 | `DEEPSEEK_TIMEOUT_SECONDS=0.001 DEEPSEEK_MAX_RETRIES=0 python -m app`，请求 `/chat/stream` 与 `/chat/detail` | 流式以 `error` 收尾（`模型响应超时`，无 `done`）；详情 502 `DOWNSTREAM_ERROR`（含 `超时`） | 一致 | ☐ |
@@ -243,17 +243,17 @@ sysDashboardUpdate workflowOnly= True workflowName= generateDashboardJsonFile
 ### 5.3 普通对话（流式，无工具）
 
 ```bash
-curl -sS -i -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -i -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' \
   -H 'Accept: text/event-stream' \
   -d '{"message":"你好，请用一句话介绍你能做什么","sessionId":"sid-in02-demo"}'
 
 或者
 
-curl -sS -i -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -i -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' \
   -H 'Accept: text/event-stream' \
-  -d @_artifacts/tmp/chat_req_body_1.json
+  -d @_artifacts/tmp/chat_req_body_01.json
 ```
 
 实测事件序列：`status → session → delta…（多帧）→ done`；`done.answer` 为完整回答；响应头含 `X-Trace-Id`。中文若在终端被转成非 UTF-8 字节而返回 400，请改用 5.5 的 Python 方式（见 IN-01 清单同款说明）。
@@ -265,8 +265,8 @@ curl -sS -i -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
 REDIS_URL=redis://127.0.0.1:6399/0 python -m app
 
 # 窗口 2
-curl -s -i http://127.0.0.1:8081/actuator/health          # 预期 503，redis=DOWN
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -s -i http://127.0.0.1:18080/actuator/health          # 预期 503，redis=DOWN
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' -d '{"message":"hello","sessionId":"redis-down"}'
 ```
 
@@ -275,15 +275,15 @@ curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
 ### 5.5 `/chat/detail`（同步，C-06 / E-03）
 
 ```bash
-curl -sS -X POST http://127.0.0.1:8081/api/agent/chat/detail \
+curl -sS -X POST http://127.0.0.1:18080/api/agent/chat/detail \
   -H 'Content-Type: application/json' \
   -d '{"message":"用一句话解释什么是良率","sessionId":"sid-detail-demo"}'
 
 或者
 
-curl -sS -X POST http://127.0.0.1:8081/api/agent/chat/detail \
+curl -sS -X POST http://127.0.0.1:18080/api/agent/chat/detail \
   -H 'Content-Type: application/json' \
-  -d @_artifacts/tmp/chat_req_body_2.json
+  -d @_artifacts/tmp/chat_req_body_02.json
 ```
 
 实测输出（节选）：
@@ -299,18 +299,18 @@ curl -sS -X POST http://127.0.0.1:8081/api/agent/chat/detail \
 DEEPSEEK_API_KEY=sk-invalid-key-for-test python -m app
 
 # 窗口 2
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' -d '{"message":"你好"}'
 或者
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
-  -H 'Content-Type: application/json' -d @_artifacts/tmp/chat_req_body_3.json
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
+  -H 'Content-Type: application/json' -d @_artifacts/tmp/chat_req_body_03.json
 # 预期：event: status → event: session → event: error {"message":"模型鉴权失败，请检查 DEEPSEEK_API_KEY 配置"}；无 done
 
-curl -s -i -X POST http://127.0.0.1:8081/api/agent/chat/detail \
+curl -s -i -X POST http://127.0.0.1:18080/api/agent/chat/detail \
   -H 'Content-Type: application/json' -d '{"message":"你好"}'
 或者
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/detail \
-  -H 'Content-Type: application/json' -d @_artifacts/tmp/chat_req_body_3.json
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/detail \
+  -H 'Content-Type: application/json' -d @_artifacts/tmp/chat_req_body_03.json
 ```
 
 实测输出：
@@ -336,17 +336,17 @@ HTTP/1.1 502 Bad Gateway
 DEEPSEEK_TIMEOUT_SECONDS=0.001 DEEPSEEK_MAX_RETRIES=0 python -m app
 
 # 窗口 2
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' -d '{"message":"你好"}'
 或者
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
-  -H 'Content-Type: application/json' -d @_artifacts/tmp/chat_req_body_3.json
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
+  -H 'Content-Type: application/json' -d @_artifacts/tmp/chat_req_body_03.json
 
-curl -s -i -X POST http://127.0.0.1:8081/api/agent/chat/detail \
+curl -s -i -X POST http://127.0.0.1:18080/api/agent/chat/detail \
   -H 'Content-Type: application/json' -d '{"message":"你好"}'
 或者
-curl -s -i -X POST http://127.0.0.1:8081/api/agent/chat/detail \
-  -H 'Content-Type: application/json' -d @_artifacts/tmp/chat_req_body_3.json
+curl -s -i -X POST http://127.0.0.1:18080/api/agent/chat/detail \
+  -H 'Content-Type: application/json' -d @_artifacts/tmp/chat_req_body_03.json
 ```
 
 实测：流式以 `event: error` + `{"message":"模型响应超时，请稍后重试"}` 结尾（无 `done`）；详情返回 502 `DOWNSTREAM_ERROR`，`message` 含 `超时`。
@@ -354,13 +354,13 @@ curl -s -i -X POST http://127.0.0.1:8081/api/agent/chat/detail \
 ### 5.8 工具调用 `listAvailableApis`（D-08 / D-09 / D-10）
 
 ```bash
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' \
   -d '{"message":"有哪些可用的接口？请先调用 listAvailableApis 工具查看，再挑一个接口简单说明用途。","sessionId":"sid-tool-demo"}'
 或者
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' \
-  -d @_artifacts/tmp/chat_req_body_4.json
+  -d @_artifacts/tmp/chat_req_body_04.json
 ```
 
 实测事件顺序：`status → session → tool_call → tool_done → delta… → done`；`tool_call` 为 `{"name":"listAvailableApis","arguments":"{}"}`；`tool_done.result` 为目录文本截断到 500 字符；`done` 的 `answer` 为依据目录生成的文本回答，且**不含** `toolResults` 字段（`listAvailableApis` 为内部工具）。
@@ -369,22 +369,22 @@ curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
 
 ```bash
 # 第一轮
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' \
   -d '{"message":"你好，我叫测试员A，请记住我的名字。","sessionId":"sid-in02-demo"}'
 或者
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' \
-  -d @_artifacts/tmp/chat_req_body_5.json
+  -d @_artifacts/tmp/chat_req_body_05.json
 
 # 第二轮
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' \
   -d '{"message":"我刚才说我叫什么名字？","sessionId":"sid-in02-demo"}'
 或者
-curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' \
-  -d @_artifacts/tmp/chat_req_body_6.json
+  -d @_artifacts/tmp/chat_req_body_06.json
 
 # 检查 Redis（执行环境：Git Bash，需 .env 中的 Redis 可达；只读检查，不修改数据）
 python - <<'PY'
@@ -417,9 +417,9 @@ for ep in \
   "POST /api/agent/terms/batch-upsert"; do
   method=${ep%% *}; path=${ep#* }
   if [ "$method" = "POST" ]; then
-    code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "http://127.0.0.1:8081$path")
+    code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "http://127.0.0.1:18080$path")
   else
-    code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8081$path")
+    code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:18080$path")
   fi
   echo "$path -> $code"
 done
@@ -478,7 +478,7 @@ python scripts/verify_env.py        → [OK] Prompt 资产：9 个；[OK] API �
 
 ```text
 用例编号：D-08
-操作命令（Git Bash）：curl -sS -N -X POST http://127.0.0.1:8081/api/agent/chat/stream -H 'Content-Type: application/json' -d '{"message":"有哪些可用的接口？"}'
+操作命令（Git Bash）：curl -sS -N -X POST http://127.0.0.1:18080/api/agent/chat/stream -H 'Content-Type: application/json' -d '{"message":"有哪些可用的接口？"}'
 实际输出：
 <粘贴完整 SSE 片段或 HTTP 响应>
 

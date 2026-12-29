@@ -31,7 +31,7 @@ python -m app
 python -m app --reload
 
 # 等价 CLI 方式
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1
+python -m uvicorn app.main:app --host 127.0.0.1 --port 18080 --workers 1
 ```
 
 `workers` 固定为 1：进程内状态（会话任务、看板状态、TTL Store）是设计前提。

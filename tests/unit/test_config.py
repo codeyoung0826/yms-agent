@@ -19,7 +19,7 @@ def test_defaults_are_loopback_single_worker():
     settings = Settings(_env_file=None)
 
     assert settings.app_host == "127.0.0.1"
-    assert settings.app_port == 8081
+    assert settings.app_port == 18080
     assert settings.app_workers == 1
     assert settings.embedding_dim == 512
     assert settings.docs_enabled is True

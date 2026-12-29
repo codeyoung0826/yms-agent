@@ -17,20 +17,20 @@
 本手册只做一件事：把 SRS 依赖的运行时全部装好、连好、验好。
 
 ```text
-Python 3.12 应用（127.0.0.1:8081）
+Python 3.12 应用（127.0.0.1:18080）
 ├─ PostgreSQL 16 + pgvector   RAG 分段、术语、规则
 ├─ Redis 7                    对话记忆、术语缓存
 ├─ MinIO                      知识库 knowledge、导出 agent-export
 ├─ DeepSeek API               意图、抽取、重排、回答
 ├─ YMS 下游 12 接口            业务数据（开发期用 mock）
-└─ Nginx 443                  测试/生产入口，仅反代 127.0.0.1:8081
+└─ Nginx 443                  测试/生产入口，仅反代 127.0.0.1:18080
 ```
 
 ### 0.2 三个环境
 
 | 环境 | 典型位置 | 用途 | 下游 | 入口 |
 |---|---|---|---|---|
-| 本地开发 `dev` | 个人 Windows 11 | 编码、单测、契约联调 | `2155/test-env` mock | 直连 `127.0.0.1:8081` |
+| 本地开发 `dev` | 个人 Windows 11 | 编码、单测、契约联调 | `2155/test-env` mock | 直连 `127.0.0.1:18080` |
 | 集成测试 `test` | Linux 虚机 `<TEST_HOST>` | 联调、回归、验收 | mock 或测试 YMS | Nginx `https://<DOMAIN>` |
 | 生产 `prod` | Linux 虚机 `<PROD_HOST>` | 正式使用 | 真实 YMS | Nginx `https://<DOMAIN>` |
 
@@ -59,7 +59,7 @@ Python 3.12 应用（127.0.0.1:8081）
 
 | 服务 | 监听地址 | 端口 | 谁访问 | 是否对外 |
 |---|---|---|---|---|
-| Python 应用 | `127.0.0.1` | `8081` | Nginx、本机运维 | 否 |
+| Python 应用 | `127.0.0.1` | `18080` | Nginx、本机运维 | 否 |
 | 下游 mock | `127.0.0.1` | `8080` | Python 应用 | 否 |
 | PostgreSQL | `127.0.0.1` | `5432` | Python 应用 | 否 |
 | Redis | `127.0.0.1` | `6379` | Python 应用 | 否 |
@@ -68,7 +68,7 @@ Python 3.12 应用（127.0.0.1:8081）
 | Nginx | `0.0.0.0` | `443` | 办公网/VPN | 是 |
 | SSH | `0.0.0.0` | `22` | 管理员网段 | 受限 |
 
-> **硬约束**：应用只监听 `127.0.0.1:8081`；数据端口不暴露到办公网。Nginx 是唯一入口。
+> **硬约束**：应用只监听 `127.0.0.1:18080`；数据端口不暴露到办公网。Nginx 是唯一入口。
 
 ### 1.2 软件版本
 
@@ -430,14 +430,14 @@ conda activate yms_agent
 cp .env.example .env
 # 编辑 .env：填 DeepSeek Key、确认 PG/Redis/MinIO、YMS_BASE_URL=http://127.0.0.1:8080
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --reload --workers 1
+python -m uvicorn app.main:app --host 127.0.0.1 --port 18080 --reload --workers 1
 ```
 
 验证：
 
 ```bash
-curl -s http://127.0.0.1:8081/actuator/health
-curl -s http://127.0.0.1:8081/apis/stats
+curl -s http://127.0.0.1:18080/actuator/health
+curl -s http://127.0.0.1:18080/apis/stats
 ```
 
 > `--workers 1` 是硬要求，不能开多 worker；`--reload` 只用于本地。
@@ -769,7 +769,7 @@ Group=yms
 WorkingDirectory=/opt/yms-agent/app
 EnvironmentFile=/etc/yms-agent/agent.env
 ExecStart=/opt/yms-agent/.venv/bin/uvicorn app.main:app \
-  --host 127.0.0.1 --port 8081 --workers 1 \
+  --host 127.0.0.1 --port 18080 --workers 1 \
   --proxy-headers --forwarded-allow-ips=127.0.0.1
 Restart=on-failure
 RestartSec=5
@@ -792,7 +792,7 @@ sudo systemctl status yms-agent --no-pager
 sudo journalctl -u yms-agent -n 100 --no-pager
 ```
 
-**完成标志**：`active (running)`；`curl http://127.0.0.1:8081/actuator/health` 返回 200。
+**完成标志**：`active (running)`；`curl http://127.0.0.1:18080/actuator/health` 返回 200。
 
 ### 4.9 Nginx 与 TLS
 
@@ -891,7 +891,7 @@ curl -k -N -X POST https://<DOMAIN>/api/agent/chat/stream \
 |---|---|---|---|
 | 入站 | 443 | 办公网、VPN | allow |
 | 入站 | 443 | 其他 | deny |
-| 入站 | 8081 | 任意 | deny |
+| 入站 | 18080 | 任意 | deny |
 | 入站 | 22 | 管理员网段 | allow |
 | 入站 | 5432/6379/9000/9001 | 仅应用/管理员网段 | allow |
 | 出站 | 443 | `api.deepseek.com` | allow |
@@ -899,10 +899,10 @@ curl -k -N -X POST https://<DOMAIN>/api/agent/chat/stream \
 主机侧验证：
 
 ```bash
-ss -lntp | grep -E '8081|5432|6379|9000|9001'
+ss -lntp | grep -E '18080|5432|6379|9000|9001'
 ```
 
-期望：8081/5432/6379/9000 绑定 `127.0.0.1`；只有 Nginx 绑定 `0.0.0.0:443`。
+期望：18080/5432/6379/9000 绑定 `127.0.0.1`；只有 Nginx 绑定 `0.0.0.0:443`。
 
 从未授权机器验证：
 
@@ -962,7 +962,7 @@ mc mirror --overwrite local/knowledge /data/backup/minio/knowledge
 | 磁盘 | `df -h` | 使用率 <80% |
 | 内存 | `free -h` | 可用 >2 GB |
 | 应用 | `systemctl is-active yms-agent` | active |
-| 健康 | `curl -s 127.0.0.1:8081/actuator/health` | 200 |
+| 健康 | `curl -s 127.0.0.1:18080/actuator/health` | 200 |
 | PG 连接 | `psql ... -c 'select 1'` | 1 |
 | Redis | `redis-cli ping` | PONG |
 | MinIO | `mc ls local/knowledge` | 正常 |
@@ -979,7 +979,7 @@ mc mirror --overwrite local/knowledge /data/backup/minio/knowledge
 # ===== 运行 =====
 APP_ENV=prod
 APP_HOST=127.0.0.1
-APP_PORT=8081
+APP_PORT=18080
 APP_WORKERS=1
 APP_LOG_LEVEL=INFO
 TZ=Asia/Shanghai
@@ -1096,7 +1096,7 @@ DATASET_SPOOL_THRESHOLD=200000
 2. Redis
 3. MinIO（确认桶）
 4. 模型文件（本地路径可加载）
-5. Python 应用（127.0.0.1:8081）
+5. Python 应用（127.0.0.1:18080）
 6. Nginx（443）
 ```
 
@@ -1118,13 +1118,13 @@ print(m.encode(["良率"], normalize_embeddings=True).shape)
 PY
 
 # 3) 应用
-curl -s http://127.0.0.1:8081/actuator/health
-curl -s http://127.0.0.1:8081/apis/stats
-curl -s http://127.0.0.1:8081/rag/stats
-curl -s http://127.0.0.1:8081/terms/stats
+curl -s http://127.0.0.1:18080/actuator/health
+curl -s http://127.0.0.1:18080/apis/stats
+curl -s http://127.0.0.1:18080/rag/stats
+curl -s http://127.0.0.1:18080/terms/stats
 
 # 4) 对话（SSE）
-curl -N -X POST http://127.0.0.1:8081/api/agent/chat/stream \
+curl -N -X POST http://127.0.0.1:18080/api/agent/chat/stream \
   -H 'Content-Type: application/json' \
   -H 'Accept: text/event-stream' \
   -d '{"message":"ping"}'
@@ -1154,7 +1154,7 @@ curl -k -s https://<DOMAIN>/actuator/health
 | 14 | 应用 | RAG 统计 | 200，segments 可读 | ☐ |
 | 15 | 应用 | 术语统计 | 200，计数可读 | ☐ |
 | 16 | 应用 | SSE | 有 `session`/`delta`/`done` | ☐ |
-| 17 | 安全 | 端口绑定 | 8081/5432/6379/9000 仅 `127.0.0.1` | ☐ |
+| 17 | 安全 | 端口绑定 | 18080/5432/6379/9000 仅 `127.0.0.1` | ☐ |
 | 18 | 安全 | 入口限制 | 未授权来源 443 不可达 | ☐ |
 | 19 | 安全 | 管理端点 | 非管理员网段 403 | ☐ |
 | 20 | 运维 | 开机自启 | 重启后服务自动恢复 | ☐ |

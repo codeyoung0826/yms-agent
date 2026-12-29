@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     # ===== 运行 =====
     app_env: Literal["dev", "test", "prod"] = "dev"
     app_host: str = "127.0.0.1"
-    app_port: int = Field(default=8081, ge=1, le=65535)
+    app_port: int = Field(default=18080, ge=1, le=65535)
     app_workers: int = 1
     app_log_level: str = "INFO"
     tz: str = "Asia/Shanghai"

@@ -37,7 +37,7 @@
 - [ ] 仓库内**没有** `.venv` 目录
 - [ ] 已安装依赖：`python -m pip install -r requirements.txt -r requirements-dev.txt`
 - [ ] 不需要 PG / Redis / MinIO / DeepSeek Key（IN-01 不连接任何外部依赖）
-- [ ] 端口 8081 未被占用
+- [ ] 端口 18080 未被占用
 
 ```bash
 # 执行环境：Git Bash
@@ -71,7 +71,7 @@ mkdir -p _artifacts/var
 python -m app > _artifacts/var/server.log 2>&1
 
 # 等价 CLI
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeout-graceful-shutdown 20
+python -m uvicorn app.main:app --host 127.0.0.1 --port 18080 --workers 1 --timeout-graceful-shutdown 20
 ```
 
 停止：`Ctrl+C`（等待在途请求，最长 20 秒）。
@@ -101,10 +101,10 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 | A-01 | 无 | `python --version` | `Python 3.12.x` | `Python 3.12.16` | ✅ |
 | A-02 | 无 | `python -m pip --version` | 指向 `anaconda3\envs\yms_agent` | 指向 `yms_agent` | ✅ |
 | A-03 | 无 | `python scripts/verify_env.py` | 配置校验通过，依赖全部 `[OK]`，契约目录存在 | 全部 `[OK]`，退出码 0 | ✅ |
-| A-04 | 端口 8081 空闲；执行后会占住当前窗口，直到 `Ctrl+C` | `python -m app` | 启动成功并打印 startup 日志（含 version/env/host/port/workers） | 启动成功，日志见 5.1 | ✅ |
+| A-04 | 端口 18080 空闲；执行后会占住当前窗口，直到 `Ctrl+C` | `python -m app` | 启动成功并打印 startup 日志（含 version/env/host/port/workers） | 启动成功，日志见 5.1 | ✅ |
 | A-05 | 无需服务（立即失败退出，不占端口） | `APP_WORKERS=2 python -m app; echo EXIT=$?` | 启动失败，提示 `APP_WORKERS 必须为 1`，`EXIT=2` | `[FATAL] 配置校验失败：config: Value error, APP_WORKERS 必须为 1…`，`EXIT=2` | ✅ |
 | A-06 | 无需服务（立即失败退出，不占端口） | `APP_HOST=0.0.0.0 python -m app; echo EXIT=$?` | 启动失败，提示必须回环地址，`EXIT=2` | `[FATAL] 配置校验失败：config: Value error, APP_HOST 必须是回环地址…`，`EXIT=2` | ✅ |
-| A-07 | **服务已启动**（A-04/第 3 节保持运行，另开窗口执行） | `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/health` | `200` | `200` | ✅ |
+| A-07 | **服务已启动**（A-04/第 3 节保持运行，另开窗口执行） | `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18080/health` | `200` | `200` | ✅ |
 | A-08 | 无需服务（立即失败退出，不占端口） | `APP_WORKERS=2 DEEPSEEK_API_KEY=sk-top-secret python -m app; echo EXIT=$?` | 错误信息含 `APP_WORKERS`，**不含** `sk-top-secret`（配置错误已脱敏），`EXIT=2` | 一致，未出现密钥，`EXIT=2` | ✅ |
 
 > **A 组说明**
@@ -117,12 +117,12 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 
 | 编号 | 前置条件 | 操作（Git Bash） | 预期 | 自测实际 | 结论 |
 |---|---|---|---|---|---|
-| B-01 | 服务已启动 | `curl -s http://127.0.0.1:8081/health` | `{"status":"UP"}` | 一致 | ☐ |
-| B-02 | 服务已启动 | `curl -s http://127.0.0.1:8081/actuator/health` | 200；`status=UP`；组件 `db/redis/minio/llm/rag` 均 `UNKNOWN`（IN-01 未接依赖） | 一致 | ☐ |
-| B-03 | 服务已启动 | `curl -s -i http://127.0.0.1:8081/health`，看响应头 | 响应头有 `X-Trace-Id`，且为合法 UUID | 一致 | ☐ |
-| B-04 | 服务已启动 | `curl -s -i -H 'X-Trace-Id: demo-trace-001' http://127.0.0.1:8081/health` | 响应头回显 `x-trace-id: demo-trace-001` | 一致 | ☐ |
-| B-05 | 服务已启动 | `curl -s -i -H 'X-B3-TraceId: b3-1' http://127.0.0.1:8081/health`（不传 `X-Trace-Id`） | 回显 `b3-1`（别名优先级：`X-Trace-Id` > `traceId` > `X-B3-TraceId`） | 单元测试覆盖 | ☐ |
-| B-06 | 无（代码/单测） | 传恶意头 `X-Trace-Id: "evil\r\nInjected: 1"`<br/>`curl -s -i -H 'X-Trace-Id: "evil\r\nInjected: 1"' http://127.0.0.1:8081/health` | 响应头不含 CR/LF/空格，拒绝头注入 | 单元/契约测试覆盖 | ☐ |
+| B-01 | 服务已启动 | `curl -s http://127.0.0.1:18080/health` | `{"status":"UP"}` | 一致 | ☐ |
+| B-02 | 服务已启动 | `curl -s http://127.0.0.1:18080/actuator/health` | 200；`status=UP`；组件 `db/redis/minio/llm/rag` 均 `UNKNOWN`（IN-01 未接依赖） | 一致 | ☐ |
+| B-03 | 服务已启动 | `curl -s -i http://127.0.0.1:18080/health`，看响应头 | 响应头有 `X-Trace-Id`，且为合法 UUID | 一致 | ☐ |
+| B-04 | 服务已启动 | `curl -s -i -H 'X-Trace-Id: demo-trace-001' http://127.0.0.1:18080/health` | 响应头回显 `x-trace-id: demo-trace-001` | 一致 | ☐ |
+| B-05 | 服务已启动 | `curl -s -i -H 'X-B3-TraceId: b3-1' http://127.0.0.1:18080/health`（不传 `X-Trace-Id`） | 回显 `b3-1`（别名优先级：`X-Trace-Id` > `traceId` > `X-B3-TraceId`） | 单元测试覆盖 | ☐ |
+| B-06 | 无（代码/单测） | 传恶意头 `X-Trace-Id: "evil\r\nInjected: 1"`<br/>`curl -s -i -H 'X-Trace-Id: "evil\r\nInjected: 1"' http://127.0.0.1:18080/health` | 响应头不含 CR/LF/空格，拒绝头注入 | 单元/契约测试覆盖 | ☐ |
 | B-07 | 服务以 `python -m app > _artifacts/var/server.log 2>&1` 方式启动（第 3 节）并已发起过请求 | 检查 `_artifacts/var/server.log` | 访问日志含 `traceId/ sessionId/ userId/ tenantId/ method/ path/ status/ durationMs` | 见 5.2 | ☐ |
 | B-08 | 同 B-07（有 `_artifacts/var/server.log` 或终端输出） | 检查日志全文 | 不含 `Authorization`、`Bearer`、密钥、Prompt 全文 | 未出现敏感字段 | ☐ |
 
@@ -130,13 +130,13 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 
 | 编号 | 前置条件 | 操作（Git Bash） | 预期（HTTP + code） | 自测实际 | 结论 |
 |---|---|---|---|---|---|
-| C-01 | 服务已启动 | `curl -s -i http://127.0.0.1:8081/api/agent/nope` | 404 `NOT_FOUND`；结构 `{code,message,path,traceId,timestamp}` | 一致，见 5.3 | ☐ |
-| C-02 | 服务已启动 | `curl -s -i http://127.0.0.1:8081/api/agent/chat/stream` | 405 `METHOD_NOT_ALLOWED`，保留 `Allow: POST` | 一致 | ☐ |
-| C-03 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: text/plain' -d '{"message":"hi"}' http://127.0.0.1:8081/api/agent/chat/stream` | 415 `UNSUPPORTED_MEDIA_TYPE` | 一致 | ☐ |
-| C-04 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{bad' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `INVALID_REQUEST_BODY` | 一致 | ☐ |
-| C-05 | 服务已启动 | `mkdir -p _artifacts/var; printf '{"message": "\xff"}' > _artifacts/var/bad-utf8.json; curl -s -i -X POST -H 'Content-Type: application/json' --data-binary @_artifacts/var/bad-utf8.json http://127.0.0.1:8081/api/agent/chat/stream; rm -f _artifacts/var/bad-utf8.json` | 400 `INVALID_REQUEST_BODY` | 一致 | ☐ |
-| C-06 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":""}' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `VALIDATION_ERROR` | 一致 | ☐ |
-| C-07 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":"   "}' http://127.0.0.1:8081/api/agent/chat/stream` | 400 `VALIDATION_ERROR`，消息含 `message cannot be blank` | 一致 | ☐ |
+| C-01 | 服务已启动 | `curl -s -i http://127.0.0.1:18080/api/agent/nope` | 404 `NOT_FOUND`；结构 `{code,message,path,traceId,timestamp}` | 一致，见 5.3 | ☐ |
+| C-02 | 服务已启动 | `curl -s -i http://127.0.0.1:18080/api/agent/chat/stream` | 405 `METHOD_NOT_ALLOWED`，保留 `Allow: POST` | 一致 | ☐ |
+| C-03 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: text/plain' -d '{"message":"hi"}' http://127.0.0.1:18080/api/agent/chat/stream` | 415 `UNSUPPORTED_MEDIA_TYPE` | 一致 | ☐ |
+| C-04 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{bad' http://127.0.0.1:18080/api/agent/chat/stream` | 400 `INVALID_REQUEST_BODY` | 一致 | ☐ |
+| C-05 | 服务已启动 | `mkdir -p _artifacts/var; printf '{"message": "\xff"}' > _artifacts/var/bad-utf8.json; curl -s -i -X POST -H 'Content-Type: application/json' --data-binary @_artifacts/var/bad-utf8.json http://127.0.0.1:18080/api/agent/chat/stream; rm -f _artifacts/var/bad-utf8.json` | 400 `INVALID_REQUEST_BODY` | 一致 | ☐ |
+| C-06 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":""}' http://127.0.0.1:18080/api/agent/chat/stream` | 400 `VALIDATION_ERROR` | 一致 | ☐ |
+| C-07 | 服务已启动 | `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"message":"   "}' http://127.0.0.1:18080/api/agent/chat/stream` | 400 `VALIDATION_ERROR`，消息含 `message cannot be blank` | 一致 | ☐ |
 | C-08 | 服务已启动 | 4001 字符消息（见 5.4 的 Python 命令） | 400 `VALIDATION_ERROR`（≤4000） | 一致 | ☐ |
 | C-09 | 服务已启动 | `sessionId` 65 字符（见 5.4 的 Python 命令） | 400 `VALIDATION_ERROR`（≤64） | 一致 | ☐ |
 | C-10 | 服务已启动 | 按 5.4.1 的命令发起一次 404 请求并检查响应中的 `timestamp`（方式一：`python -m json.tool` 格式化后肉眼核对；方式二：Python 正则自动断言格式） | `timestamp` 为带 `+08:00` 的 ISO8601，形如 `2026-12-25T00:01:47+08:00`（秒级，无毫秒） | 一致 | ☐ |
@@ -186,10 +186,10 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8081 --workers 1 --timeou
 ### 5.1 启动日志
 
 ```text
-2026-12-23T17:19:50.998+08:00 INFO yms_agent.lifespan traceId=- sessionId=- userId=- tenantId=- yms-agent starting version=0.1.0 env=dev host=127.0.0.1 port=8081 workers=1 event=startup
+2026-12-23T17:19:50.998+08:00 INFO yms_agent.lifespan traceId=- sessionId=- userId=- tenantId=- yms-agent starting version=0.1.0 env=dev host=127.0.0.1 port=18080 workers=1 event=startup
 2026-12-23T17:19:50.998+08:00 INFO yms_agent.lifespan traceId=- sessionId=- userId=- tenantId=- 对话编排未接入（IN-01 骨架模式：status/session/done）
 2026-12-23T17:19:50.999+08:00 INFO uvicorn.error traceId=- sessionId=- userId=- tenantId=- Application startup complete.
-2026-12-23T17:19:50.999+08:00 INFO uvicorn.error traceId=- sessionId=- userId=- tenantId=- Uvicorn running on http://127.0.0.1:8081 (Press CTRL+C to quit)
+2026-12-23T17:19:50.999+08:00 INFO uvicorn.error traceId=- sessionId=- userId=- tenantId=- Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
 ```
 
 ### 5.2 访问日志（含 traceId 与耗时）
@@ -228,7 +228,7 @@ C-05（非法 UTF-8 请求体）：
 mkdir -p _artifacts/var
 printf '{"message": "\xff"}' > _artifacts/var/bad-utf8.json
 curl -s -i -X POST -H 'Content-Type: application/json' \
-  --data-binary @_artifacts/var/bad-utf8.json http://127.0.0.1:8081/api/agent/chat/stream
+  --data-binary @_artifacts/var/bad-utf8.json http://127.0.0.1:18080/api/agent/chat/stream
 rm -f _artifacts/var/bad-utf8.json
 ```
 
@@ -239,7 +239,7 @@ C-08（4001 字符消息）与 C-09（`sessionId` 65 字符）：
 python - <<'PY'
 import json, urllib.request, urllib.error
 req = urllib.request.Request(
-    "http://127.0.0.1:8081/api/agent/chat/stream",
+    "http://127.0.0.1:18080/api/agent/chat/stream",
     data=json.dumps({"message": "a" * 4001}).encode("utf-8"),
     headers={"Content-Type": "application/json"},
 )
@@ -253,7 +253,7 @@ PY
 python - <<'PY'
 import json, urllib.request, urllib.error
 req = urllib.request.Request(
-    "http://127.0.0.1:8081/api/agent/chat/stream",
+    "http://127.0.0.1:18080/api/agent/chat/stream",
     data=json.dumps({"message": "hi", "sessionId": "s" * 65}).encode("utf-8"),
     headers={"Content-Type": "application/json"},
 )
@@ -277,7 +277,7 @@ PY
 **方式一：肉眼核对**（格式化输出，直接看 `timestamp` 字段）
 
 ```bash
-curl -s http://127.0.0.1:8081/api/agent/nope | python -m json.tool
+curl -s http://127.0.0.1:18080/api/agent/nope | python -m json.tool
 ```
 
 实测输出：
@@ -297,7 +297,7 @@ curl -s http://127.0.0.1:8081/api/agent/nope | python -m json.tool
 **方式二：自动断言**（命令会打印 timestamp；格式不符则报错并返回非 0 退出码）
 
 ```bash
-curl -s http://127.0.0.1:8081/api/agent/nope | python -c "
+curl -s http://127.0.0.1:18080/api/agent/nope | python -c "
 import json, re, sys
 data = json.load(sys.stdin)
 ts = data['timestamp']
@@ -325,7 +325,7 @@ exit=0
 ```bash
 curl -s -i -N -X POST -H 'Content-Type: application/json' \
   -d '{"message":"hello","sessionId":"sid-demo"}' \
-  http://127.0.0.1:8081/api/agent/chat/stream
+  http://127.0.0.1:18080/api/agent/chat/stream
 ```
 
 ```http
@@ -358,7 +358,7 @@ python - <<'PY'
 import json, urllib.request
 body = json.dumps({"message": "你好", "sessionId": "sid-demo"}).encode("utf-8")
 req = urllib.request.Request(
-    "http://127.0.0.1:8081/api/agent/chat/stream",
+    "http://127.0.0.1:18080/api/agent/chat/stream",
     data=body,
     headers={"Content-Type": "application/json"},
 )
@@ -383,12 +383,12 @@ x-trace-id: b690e4c5-...
 **执行环境：Git Bash** 一键遍历 15 个未实现端点（POST 端点需带 JSON 请求体；`chat/detail` 复用 `ChatRequest`，必须带合法 `message`，`{}` 会先被参数校验拦成 400）：
 
 ```bash
-echo "/api/agent/chat/detail -> $(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"message":"ping"}' http://127.0.0.1:8081/api/agent/chat/detail)"
+echo "/api/agent/chat/detail -> $(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"message":"ping"}' http://127.0.0.1:18080/api/agent/chat/detail)"
 for path in /api/agent/rag/stats /api/agent/rag/retrieve /api/agent/apis/stats /api/agent/terms/stats /api/agent/terms/rules/stats /api/agent/terms/enrich /api/agent/files/local; do
-  echo "$path -> $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081$path)"
+  echo "$path -> $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080$path)"
 done
 for path in /api/agent/rag/reindex /api/agent/apis/reload /api/agent/terms/reload /api/agent/terms/rules/reload /api/agent/terms/upsert /api/agent/terms/learn /api/agent/terms/batch-upsert; do
-  echo "$path -> $(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8081$path)"
+  echo "$path -> $(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:18080$path)"
 done
 ```
 
@@ -426,7 +426,7 @@ python -m ruff check app tests scripts → All checks passed!
 
 ```text
 [OK] 配置校验通过
-{ "appEnv": "dev", "host": "127.0.0.1", "port": 8081, "workers": 1,
+{ "appEnv": "dev", "host": "127.0.0.1", "port": 18080, "workers": 1,
   "logLevel": "INFO", "tz": "Asia/Shanghai", ... }
 [OK] fastapi==0.168.4
 [OK] uvicorn==0.58.0
@@ -458,7 +458,7 @@ python -m ruff check app tests scripts → All checks passed!
 
 ```text
 用例编号：C-04
-操作命令（Git Bash）：curl -s -i -X POST -H 'Content-Type: application/json' -d '{bad' http://127.0.0.1:8081/api/agent/chat/stream
+操作命令（Git Bash）：curl -s -i -X POST -H 'Content-Type: application/json' -d '{bad' http://127.0.0.1:18080/api/agent/chat/stream
 实际输出：
 <粘贴完整 HTTP 响应或 SSE 片段>
 

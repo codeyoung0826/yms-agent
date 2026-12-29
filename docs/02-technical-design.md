@@ -65,7 +65,7 @@
 ```mermaid
 flowchart LR
     FE[前端/业务系统] -->|HTTPS + SSE| NG[Nginx 443]
-    NG -->|127.0.0.1:8081| APP[FastAPI 应用]
+    NG -->|127.0.0.1:18080| APP[FastAPI 应用]
     APP -->|OpenAI 兼容| LLM[DeepSeek]
     APP -->|HTTP| YMS[YMS 下游 12 接口]
     APP -->|SQL/pgvector| PG[(PostgreSQL 16)]
@@ -1568,7 +1568,7 @@ timestamp level traceId sessionId userId tenantId method path status durationMs 
 
 ### 12.5 安全边界
 
-- 应用只监听 `127.0.0.1:8081`。
+- 应用只监听 `127.0.0.1:18080`。
 - Nginx 443 反代；办公网/VPN 白名单；管理端点仅管理员网段。
 - 无应用鉴权；不实现登录/权限。
 - `workflowOnly` 硬拦截。
